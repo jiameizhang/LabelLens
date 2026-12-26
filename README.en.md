@@ -1,6 +1,6 @@
 # LabelLens 2.1 · Annotation QA for live commerce
 
-[简体中文](README.md) · **English** · [Download index.html](https://raw.githubusercontent.com/jiameizhang/LabelLens/main/index.html) · [Walkthrough](DEMO.md)
+[简体中文](README.md) · **English** · [Standalone HTML](https://github.com/jiameizhang/LabelLens/releases/download/v2.1.0/LabelLens-2.1.html) · [Full ZIP](https://github.com/jiameizhang/LabelLens/releases/download/v2.1.0/LabelLens-2.1.zip) · [Release and checksums](https://github.com/jiameizhang/LabelLens/releases/tag/v2.1.0) · [Walkthrough](DEMO.md)
 
 Two reviewers label the same coupon question differently. Both rows look complete. Should either enter the training set? LabelLens links matching comments, records the reasoning behind each correction and **blocks final export while equivalent text has conflicting labels within a batch**.
 
@@ -12,7 +12,7 @@ Use it on one workstation to check existing, single-intent annotations in **Chin
 
 ## Start here
 
-**Browser only.** Right-click [the raw index.html on main](https://raw.githubusercontent.com/jiameizhang/LabelLens/main/index.html) and select **Save link as**, or use **Download raw file** on the [repository file page](https://github.com/jiameizhang/LabelLens/blob/main/index.html). Keep the `.html` extension. Open the saved file in Edge or Chrome. Look for **独立版** in the header. If a preview shows source code or a startup message, open the complete file locally with JavaScript enabled.
+**Browser only.** Open the [standalone HTML file](https://github.com/jiameizhang/LabelLens/releases/download/v2.1.0/LabelLens-2.1.html) or a local copy of `index.html` in Edge or Chrome. Look for **独立版** in the header. If a preview shows source code or a startup message, open the complete file locally with JavaScript enabled.
 
 **Persistent SQLite storage.** Use Python 3.10+ with standard-library SQLite. Clone the repository or extract the [main branch ZIP](https://github.com/jiameizhang/LabelLens/archive/refs/heads/main.zip) into a writable directory.
 

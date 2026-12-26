@@ -1,6 +1,6 @@
 # LabelLens 2.1 · 直播电商评论标注质检
 
-**简体中文** · [English](README.en.md) · [下载独立版 index.html](https://raw.githubusercontent.com/jiameizhang/LabelLens/main/index.html) · [操作演示](DEMO.md) · [启动排查](START.md)
+**简体中文** · [English](README.en.md) · [下载独立网页](https://github.com/jiameizhang/LabelLens/releases/download/v2.1.0/LabelLens-2.1.html) · [下载完整包 ZIP](https://github.com/jiameizhang/LabelLens/releases/download/v2.1.0/LabelLens-2.1.zip) · [版本与校验值](https://github.com/jiameizhang/LabelLens/releases/tag/v2.1.0) · [操作演示](DEMO.md)
 
 同一句“有优惠券吗”，两位标注员分别选了“商品属性”和“优惠”。如果只统计已完成条数，这两条记录都可能进入训练集。LabelLens 关联相同评论，方便复核人对照标签并记录判断依据。**只要同一批次内仍有同文终标冲突，工作台就会拦截终版导出。**
 
@@ -14,9 +14,9 @@
 
 ### 直接打开网页
 
-右键[仓库根目录的 index.html 原文件](https://raw.githubusercontent.com/jiameizhang/LabelLens/main/index.html)，选择「链接另存为」，保留 `.html` 扩展名。也可在 [index.html 文件页](https://github.com/jiameizhang/LabelLens/blob/main/index.html) 选择 **Download raw file**。双击下载的网页，用 Edge 或 Chrome 打开，右上角应显示「独立版」。无需安装 Python。
+[下载 LabelLens-2.1.html](https://github.com/jiameizhang/LabelLens/releases/download/v2.1.0/LabelLens-2.1.html)，用 Edge 或 Chrome 打开，右上角应显示「独立版」。无需安装 Python。如果已经克隆源码，直接打开仓库根目录的 `index.html` 即可。
 
-仓库文件页和聊天软件预览可能只显示源码或启动提示。请在本地浏览器打开保存好的完整网页，确认 JavaScript 可运行。
+仓库文件页和聊天软件预览可能只显示源码或启动提示。请在本地浏览器打开完整网页，确认 JavaScript 可运行。详见[启动排查](START.md)。
 
 ### 长期使用本机数据库
 
@@ -25,10 +25,10 @@ git clone https://github.com/jiameizhang/LabelLens.git
 cd LabelLens
 ```
 
-也可[下载 main 分支 ZIP](https://github.com/jiameizhang/LabelLens/archive/refs/heads/main.zip)，完整解压到可写目录。需要 Python 3.10+ 和标准库 SQLite，无需安装第三方 Python 包。
+也可[下载 2.1 完整包](https://github.com/jiameizhang/LabelLens/releases/download/v2.1.0/LabelLens-2.1.zip)，完整解压到可写目录。需要 Python 3.10+ 和标准库 SQLite，无需安装第三方 Python 包。发布包将源码和数据库放在 `core` 子目录。
 
 - **Windows** 双击仓库根目录的 [start.cmd](start.cmd)。
-- **macOS / Linux** 在仓库目录运行 `python3 launcher.py`。
+- **macOS / Linux** 在仓库根目录或发布包的 `core` 目录运行 `python3 launcher.py`。
 
 使用启动窗口显示的本机网址，确认右上角为「本机服务」。工作期间保留窗口，退出时按 Ctrl+C。服务仅监听 `127.0.0.1`。
 
