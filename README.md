@@ -1,4 +1,4 @@
-# LabelLens 2.1 · 直播电商评论标注质检
+# LabelLens · 直播电商评论标注质检
 
 **简体中文** · [English](README.en.md) · [下载独立网页](https://github.com/jiameizhang/LabelLens/releases/download/v2.1.0/LabelLens-2.1.html) · [下载完整包 ZIP](https://github.com/jiameizhang/LabelLens/releases/download/v2.1.0/LabelLens-2.1.zip) · [版本与校验值](https://github.com/jiameizhang/LabelLens/releases/tag/v2.1.0) · [操作演示](DEMO.md)
 
