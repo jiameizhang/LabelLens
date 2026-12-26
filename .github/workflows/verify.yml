@@ -1,0 +1,54 @@
+name: Verify LabelLens
+
+on:
+  push:
+    branches: [main]
+    tags: ['v2.1.0']
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check both standalone pages and the service
+        run: |
+          python3 --version
+          node --version
+          python3 -m unittest -q
+          node test_checkpoint.cjs
+          node test_portable_export.cjs
+      - name: Build and test an extracted copy
+        run: NODE_BIN="$(command -v node)" python3 package_local.py
+
+  publish:
+    if: github.event_name == 'push' && github.ref == 'refs/tags/v2.1.0' && github.repository == 'jiameizhang/LabelLens'
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Assemble standalone HTML, ZIP and checksums
+        run: |
+          NODE_BIN="$(command -v node)" python3 package_local.py
+          cd ..
+          sha256sum LabelLens-2.1.html LabelLens-2.1.zip > SHA256SUMS.txt
+      - name: Publish the verified tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --verify-tag \
+            --title "LabelLens 2.1 · 直播电商评论标注质检" \
+            --notes-file CHANGELOG.md \
+            ../LabelLens-2.1.html ../LabelLens-2.1.zip ../SHA256SUMS.txt
