@@ -434,7 +434,8 @@ async function isLocalService(){
   const r=await timedFetch('/health',{method:'GET'},1800)
   if(!r.ok||!r.headers.get('content-type')?.includes('application/json'))return false
   const info=await r.json()
-  return info.service==='LabelLens'&&info.version==='2.1'&&!!info.workspace
+  const supported='api' in info?info.api==='review/v1':/^2\.[01]$/.test(info.version)
+  return info.service==='LabelLens'&&supported&&!!info.workspace
  }catch{return false}
 }
 async function boot(){

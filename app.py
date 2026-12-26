@@ -199,7 +199,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.headers.get("Host") != HOST:
             return self.send_error(403)
         if self.path == "/health":
-            return self.send(dict(service="LabelLens", version="2.1", workspace=WORKSPACE))
+            return self.send(dict(service="LabelLens", api="review/v1", workspace=WORKSPACE))
         if self.path in ("/","/index.html","/layout.html"):
             return self.send((ROOT/"index.html").read_bytes(),mime="text/html")
         self.send_error(404)

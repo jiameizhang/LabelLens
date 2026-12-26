@@ -26,8 +26,13 @@ def is_ready(port):
         if response.status != 200:
             return False
         data = json.loads(response.read(2048))
-        return (isinstance(data, dict) and data.get("service") == "LabelLens"
-                and data.get("version") == "2.1" and data.get("workspace") == WORKSPACE)
+        if not isinstance(data, dict) or data.get("service") != "LabelLens" or data.get("workspace") != WORKSPACE:
+            return False
+        # An already running desktop server may still use the old product-version handshake.
+        if "api" in data:
+            return data["api"] == "review/v1"
+        legacy = str(data.get("version", "")).split(".")
+        return len(legacy) == 2 and legacy[0] == "2" and legacy[1] in {"0", "1"}
     except (OSError, http.client.HTTPException, ValueError):
         return False
     finally:

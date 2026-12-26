@@ -1,4 +1,4 @@
-# LabelLens 2.1
+# LabelLens
 
 ## 单机质检与交付
 

@@ -18,7 +18,7 @@ test_ops.py test_workflow.py test_release.py test_entrypoints.py
 layout.html.in casefold.json portable.js portable_rules.py portable_store.js portable_export.js
 portable_checkpoint.js test_portable.py test_portable_export.cjs test_checkpoint.cjs
 """.split()
-TOP = "LabelLens-2.1"
+TOP = "LabelLens"
 target = ROOT.parent/(TOP+".zip")
 
 

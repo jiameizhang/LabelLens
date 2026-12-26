@@ -1,6 +1,6 @@
 # LabelLens 现场操作
 
-直播评论已经有原始标签，质检人员需要找出错标和分歧，判断哪些记录适合交付。双击 `index.html` 或 `LabelLens-2.1.html`，用 Edge 打开。先看首页的业务说明，再点顶部「操作 SOP」了解标签边界和指标口径。以下编号来自内置合成练习批次。
+直播评论已经有原始标签，质检人员需要找出错标和分歧，判断哪些记录适合交付。双击 `index.html` 或 `LabelLens.html`，用 Edge 打开。先看首页的业务说明，再点顶部「操作 SOP」了解标签边界和指标口径。以下编号来自内置合成练习批次。
 
 ## 三个决定
 
@@ -20,6 +20,6 @@
 
 ## English walkthrough
 
-Open `index.html` or `LabelLens-2.1.html` in Edge. Review the shipping request in C01, compare the conflicting original labels in C04 and C05, and explain why C06 is a return request. Try the time budget planner and inspect the handoff report. Final delivery requires no open reviews, pending disputes or conflicting final labels for equivalent text.
+Open `index.html` or `LabelLens.html` in Edge. Review the shipping request in C01, compare the conflicting original labels in C04 and C05, and explain why C06 is a return request. Try the time budget planner and inspect the handoff report. Final delivery requires no open reviews, pending disputes or conflicting final labels for equivalent text.
 
 For your own batch, paste four columns with headers `id`, `lang`, `text`, `label` or import UTF-8 CSV. Use approved, de-identified data only. In standalone mode, save a plaintext progress file before closing the tab. Restore only trusted files. For persistent SQLite storage, start the local service before importing. The modes have separate storage. This single-workstation tool has no user accounts or shared editing.

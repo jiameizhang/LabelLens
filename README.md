@@ -1,6 +1,6 @@
 # LabelLens · 直播电商评论标注质检
 
-**简体中文** · [English](README.en.md) · [下载独立网页](https://github.com/jiameizhang/LabelLens/releases/download/v2.1.0/LabelLens-2.1.html) · [下载完整包 ZIP](https://github.com/jiameizhang/LabelLens/releases/download/v2.1.0/LabelLens-2.1.zip) · [版本与校验值](https://github.com/jiameizhang/LabelLens/releases/tag/v2.1.0) · [操作演示](DEMO.md)
+**简体中文** · [English](README.en.md) · [下载独立网页](https://github.com/jiameizhang/LabelLens/releases/latest/download/LabelLens.html) · [下载完整包 ZIP](https://github.com/jiameizhang/LabelLens/releases/latest/download/LabelLens.zip) · [版本与校验值](https://github.com/jiameizhang/LabelLens/releases/latest) · [操作演示](DEMO.md)
 
 同一句“有优惠券吗”，两位标注员分别选了“商品属性”和“优惠”。如果只统计已完成条数，这两条记录都可能进入训练集。LabelLens 关联相同评论，方便复核人对照标签并记录判断依据。**只要同一批次内仍有同文终标冲突，工作台就会拦截终版导出。**
 
@@ -14,7 +14,7 @@
 
 ### 直接打开网页
 
-[下载 LabelLens-2.1.html](https://github.com/jiameizhang/LabelLens/releases/download/v2.1.0/LabelLens-2.1.html)，用 Edge 或 Chrome 打开，右上角应显示「独立版」。无需安装 Python。如果已经克隆源码，直接打开仓库根目录的 `index.html` 即可。
+[下载 LabelLens.html](https://github.com/jiameizhang/LabelLens/releases/latest/download/LabelLens.html)，用 Edge 或 Chrome 打开，右上角应显示「独立版」。无需安装 Python。如果已经克隆源码，直接打开仓库根目录的 `index.html` 即可。
 
 仓库文件页和聊天软件预览可能只显示源码或启动提示。请在本地浏览器打开完整网页，确认 JavaScript 可运行。详见[启动排查](START.md)。
 
@@ -25,7 +25,7 @@ git clone https://github.com/jiameizhang/LabelLens.git
 cd LabelLens
 ```
 
-也可[下载 2.1 完整包](https://github.com/jiameizhang/LabelLens/releases/download/v2.1.0/LabelLens-2.1.zip)，完整解压到可写目录。需要 Python 3.10+ 和标准库 SQLite，无需安装第三方 Python 包。发布包将源码和数据库放在 `core` 子目录。
+也可[下载完整包](https://github.com/jiameizhang/LabelLens/releases/latest/download/LabelLens.zip)，完整解压到可写目录。需要 Python 3.10+ 和标准库 SQLite，无需安装第三方 Python 包。发布包将源码和数据库放在 `core` 子目录。
 
 - **Windows** 双击仓库根目录的 [start.cmd](start.cmd)。
 - **macOS / Linux** 在仓库根目录或发布包的 `core` 目录运行 `python3 launcher.py`。
@@ -83,7 +83,7 @@ cd LabelLens
 
 ## 开发与验证
 
-在仓库根目录运行。2.1 使用 `rules-2.0`。抽检、风险权重和模拟工时用于辅助判断。人工复核样本经过筛选，改标率不能推算整批错误率。[规则与测量](RULES.md) 说明了测试数据、指标和局限。
+在仓库根目录运行。LabelLens 使用 `rules-2.0`。抽检、风险权重和模拟工时用于辅助判断。人工复核样本经过筛选，改标率不能推算整批错误率。[规则与测量](RULES.md) 说明了测试数据、指标和局限。
 
 | 命令 | 用途 |
 | --- | --- |

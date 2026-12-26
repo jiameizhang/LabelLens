@@ -1,7 +1,7 @@
 // Keep temporary work scoped to this document and this browser tab.
 ;(() => {
   'use strict'
-  const key='labellens:2.1:'+location.pathname
+  let key='labellens:session:'+location.pathname
   const batches=new Map()
   let demo, cached=false
   function snapshot(id){
@@ -34,6 +34,14 @@
     demo=seed.demo
     let active=demo
     try{
+      // Reuse an existing tab's versioned key until that tab closes.
+      if(sessionStorage.getItem(key)===null){
+        const old=Object.keys(sessionStorage).find(k=>{
+          const prefix=k.match(/^labellens:\d+\.\d+:/)
+          return prefix&&k.slice(prefix[0].length)===location.pathname
+        })
+        if(old)key=old
+      }
       const saved=JSON.parse(sessionStorage.getItem(key))
       if(saved){
         for(const entry of saved.entries){
