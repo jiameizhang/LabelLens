@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.png binary
+*.zip binary
+/layout.html linguist-generated=true
+/index.html linguist-generated=true
+/casefold.json linguist-generated=true

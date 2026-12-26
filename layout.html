@@ -1,0 +1,1359 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,"><title>LabelLens · 直播电商标注质检</title>
+<style>*{box-sizing:border-box} [hidden]{display:none!important}
+#boot-help{max-width:680px;margin:12vh auto;padding:30px;border:1px solid var(--line);border-radius:16px;background:white}
+#boot-help strong{color:var(--lake)}#boot-help h1{margin:14px 0 8px}#boot-help li{margin:8px 0}
+#app-root header{position:sticky;top:0;z-index:4}
+html{scroll-padding-top:80px}
+@media(max-width:840px){html{scroll-padding-top:116px}}
+@media(max-height:520px){#app-root header{position:static}html{scroll-padding-top:0}}
+#formError{margin:8px 0 12px;padding:8px 12px;color:#882e19;background:#fff2eb;border-radius:8px}
+#warning.cached{color:#285565;background:#eaf4fa;border:1px solid #cfe3f1;font-size:13px}
+#warning.cached button{border-color:#bdced8}
+#error:not(:empty){padding:9px 12px;background:#fff1ec;border-radius:8px;position:sticky;bottom:0}
+#sopbar .step{grid-column:auto;background:transparent;border:0;padding:4px;font-weight:500;color:inherit}
+#sopbar .step:hover{background:#c9e8e0;color:#004b42}
+#sopbar .step i{font-style:normal}
+@media(max-width:360px){#sopbar .step{font-size:11px;padding:3px 0}}
+#toast{pointer-events:none}
+.holdActions{margin:12px 0}
+.holdActions button{font-size:13px;padding:6px 10px;background:var(--mist);border-color:#c7e8dd;color:#046353}
+.empty .holdActions{justify-content:center}
+#conflicts button{padding:4px 8px;margin:3px;font-size:12px}
+.tabs button[data-tab=inconsistent]{color:#99400c;min-width:90px}
+#save:focus-visible{outline-offset:3px}
+.audit{margin-top:14px}
+:root{--ink:#142e3e;--muted:#53697a;--line:#dfe6ec;--lake:#00725f;--mist:#e4f6f0;--nav:#112d3a}
+body{margin:0;background:#f3f6f9;color:var(--ink);font:14px/1.65 "Segoe UI",system-ui,"Microsoft YaHei",sans-serif}
+body:has(dialog[open]){overflow:hidden} .wrap{max-width:1380px;padding:0 4vw;margin:auto}
+header{background:var(--nav);color:white} .flex,.logo,nav,.tabs,.filters,.labels,.evidence{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sp{flex:1;min-width:0}.logo{font:700 22px "Segoe UI",sans-serif;letter-spacing:-.9px;gap:9px}
+header .wrap{min-height:68px}nav{margin-left:36px;gap:22px}
+button,input,textarea,select{border:1px solid #cedae2;border-radius:8px;color:inherit;background:white;font:inherit;padding:8px 14px;min-width:0;max-width:100%}
+button,select,summary{cursor:pointer}button{font-weight:550;transition:background .16s,color .16s}button:hover:not(:disabled){background:#edf8f5;color:var(--lake);border-color:#84c9b8}button:disabled{opacity:.48;cursor:default}
+button:focus-visible,input:focus,textarea:focus,select:focus,summary:focus-visible{outline:3px solid #4ab6c4;outline-offset:2px}
+.primary{background:var(--lake);border-color:var(--lake);color:#fff}.primary:hover:not(:disabled){background:#025043;color:white}
+header button,nav button{border:0;background:transparent;font-size:14px;color:#d1e2ea}nav button{padding:20px 2px;border-radius:0;border-bottom:3px solid transparent}
+nav .current{border-color:#65e5c1;color:white}#status{font-size:12px;color:#a6f3d5}#identity{background:#254551;padding:6px 12px;max-width:144px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+h1,h2,h3,p,blockquote{margin:0}h1{font-size:26px;letter-spacing:-.6px}h2{font-size:17px;line-height:1.45}h3{font-size:15px;margin:14px 0 6px}p,small,footer,.muted{color:var(--muted)}small{font-size:12px;font-weight:400}p{line-height:1.75} .heading{margin:21px 0 16px}.heading .sp{min-width:52%}
+#warning,.notice,#chosen{background:#ffefcd;border:1px solid #f4dcad;color:#784609;border-radius:9px;padding:9px 13px;margin:12px 0;overflow-wrap:anywhere}
+#warning button,#chosen button{padding:0 7px;margin-left:8px}
+#sopbar{background:#e2f2ee;display:flex;align-items:center;justify-content:space-between;border:1px solid #cfe7df;color:#1b574f;border-radius:11px;padding:12px 22px;font-size:13px}
+#sopbar b{color:#74b1a2;font-size:19px}#sopbar i{display:inline-grid;place-items:center;background:white;border-radius:100px;width:23px;height:23px;color:#046356;font:600 12px 'Segoe UI';margin-right:8px}
+.stepTitle,.plain{border:0;color:var(--lake);background:none;padding:3px 0}.stepTitle{font-size:14px;font-weight:700}
+.batch{margin:17px 0 10px;color:var(--muted);font-size:13px}.batch select{max-width:45%;font-weight:650;color:var(--ink);padding:6px 9px}
+.metrics,.desk,.guideGrid,.two{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.panel,.metric{min-width:0;background:white;border:1px solid var(--line);border-radius:14px;box-shadow:0 3px 5px #16314503;padding:21px}
+.metric{padding:13px 19px}.metric strong{font:650 28px/1.4 "Segoe UI",sans-serif;letter-spacing:-.6px}.metric p{font-size:13px}.metric .flex{justify-content:space-between}
+.metric:nth-child(2) strong{color:#b35a11}.metric:nth-child(4) strong{color:var(--lake)}
+.bar{display:block;width:100%;height:6px;background:#eaf0f4;border-radius:8px;overflow:hidden;margin:5px 0}.bar>span{display:block;background:var(--lake);height:100%;border-radius:8px}
+.desk,.guideGrid,.two{grid-template-columns: .92fr 1.2fr;align-items:start}.view{margin-top:16px}.accent,.tag{color:#066759;background:var(--mist);border:0;font-size:13px;padding:6px 10px}
+.tabs{gap:0;background:#f1f5f8;border-radius:9px;margin:15px 0 10px;padding:4px}.tabs button{flex:1;border:none;background:transparent;color:#577083;font-size:13px;padding:6px 2px;white-space:nowrap}
+.tabs .current{background:white;color:#065b4f;box-shadow:0 1px 5px #2349601a}
+.filters{flex-wrap:nowrap;gap:7px}.filters input{flex:1}.filters>*{padding:7px 8px;font-size:13px}.filters select{max-width:31%}
+#list{margin-top:12px;max-height:510px;overflow:auto}.task{display:block;text-align:left;border:1px solid transparent;border-bottom-color:#e8eef2;width:100%;padding:11px 12px;border-radius:0;font-weight:500}
+.task.selected{background:#f0faf8;border:1px solid #53af9d;border-radius:9px}
+.task .line{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;margin-top:5px}
+.task small{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:65%}
+.tag{border-radius:6px;display:inline-block;font-size:12px;font-weight:500;padding:2px 8px}.hot{background:#fff0dc;color:#974405}.violet{background:#efecff;color:#574699}.grey{background:#eaf0f4;color:#435971}
+.paging{margin-top:13px;text-align:center}.paging button{padding:4px 10px;font-size:12px}.detail,.panel,dialog{overflow-wrap:anywhere}
+blockquote{font-size:21px;line-height:1.55;font-weight:600;margin:19px 0 14px;white-space:pre-wrap}mark{color:inherit;background:#ffdf9a;border-radius:4px;padding:0 1px}
+.evidence{font-size:13px;gap:9px 18px}.evidence b{margin-left:5px}
+.info{background:#f1f6fa;color:#304f64;border-radius:10px;padding:12px 15px;margin:14px 0;line-height:1.75}
+.info button{margin:4px;padding:2px 8px}.hint{color:var(--muted);font-size:13px;margin-top:7px}
+.labels{gap:7px;margin-top:8px}.labels button{flex:1;white-space:nowrap;font-size:14px;padding:8px 4px}
+.labels .selected{box-shadow:inset 0 0 0 1px var(--lake);background:#e4f6ef;border-color:var(--lake);color:#075a4e}
+textarea{width:100%;margin:9px 0;resize:vertical;display:block}.detail select{padding:5px 8px}.actions{margin:12px 0}
+details{padding-top:10px;margin-top:12px;border-top:1px solid var(--line)}summary{color:var(--lake);font-weight:600}
+dialog{margin:auto;padding:24px;color:var(--ink);width:580px;max-width:94vw;max-height:90vh;border:0;border-radius:17px;box-shadow:0 16px 80px #15293344}
+dialog::backdrop{background:#0d233e77}dialog input,dialog select{width:100%;margin:5px 0 12px}dialog label{display:block;font-size:13px;font-weight:600}
+#body{margin-top:10px}#body p{margin:8px 0}#error{color:#ae3515;margin-top:9px}#close{padding:3px 9px}
+#toast{background:var(--nav);color:white;position:fixed;bottom:22px;left:50%;transform:translateX(-50%);max-width:95%;min-width:260px;z-index:5;box-shadow:0 5px 30px #0002;text-align:center;border-radius:10px;padding:13px 19px}
+#toast.fail{background:#8e3716}.empty{padding:32px 12px;text-align:center}.empty p{margin:10px}
+.two,.guideGrid{grid-template-columns:1fr 1fr;margin:14px 0}.guideGrid>div{border-radius:12px;background:#f4f7fa;padding:16px}.guideGrid h3{margin-top:0}
+.guide p,.guide button{margin-top:10px}#guideLabels>div{padding:9px 0;border-bottom:1px solid var(--line)}#guideLabels b{display:inline-block;min-width:145px}
+table{width:100%;text-align:left;border-collapse:collapse;font-size:13px}td,th{padding:11px 7px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:#547080}
+.scroll{overflow:auto}.statline{display:grid;grid-template-columns:100px 1fr 55px;align-items:center;gap:12px;margin-top:12px;text-align:right}.statline button{padding:5px;text-align:left}
+footer{text-align:center;font-size:12px;padding:24px 0}
+@media(min-width:1600px){.wrap{padding:0 15px}}
+@media(max-width:1070px){.wrap{padding:0 18px}.desk{grid-template-columns:43% 1fr}.panel{padding:14px}.metric{padding:12px}.metrics,.desk{gap:10px}nav{margin-left:12px;gap:14px}.metric small{font-size:11px}#sopbar{padding:10px}.filters{flex-wrap:wrap}.filters select{max-width:48%}.filters input{min-width:120px}}
+@media(max-width:840px){.desk,.two,.guideGrid{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}#list{max-height:242px}header .wrap{padding-top:12px;gap:4px}nav{width:100%;order:5;justify-content:space-between;margin:0}nav button{padding:11px 5px}.heading .sp{flex:1 0 100%}#sopbar{display:grid;grid-template-columns:1fr 1fr;gap:7px}#sopbar button{grid-column:1/-1;text-align:left}#sopbar b{display:none}.batch select{max-width:75%}.metric strong{font-size:24px}.detail{scroll-margin-top:8px}}
+@media(max-width:510px){.wrap{padding:0 11px}.logo{font-size:18px}.logo svg{width:26px}.heading{margin-top:13px}h1{font-size:22px}.heading button{flex:1;padding:8px}.batch{gap:6px}#status{font-size:11px}#identity{font-size:11px;padding:5px;max-width:85px}.metric{padding:9px 12px}.metric .flex{gap:4px}.metric small{display:block}#sopbar{font-size:12px}#sopbar i{margin-right:4px;width:18px;height:18px}.labels{flex-wrap:wrap}.labels button{font-size:13px;padding:7px 4px}.task{padding:9px 7px}.filters input{flex-basis:100%}.filters select{flex:1}.tabs button{font-size:12px}.actions button{padding:8px 10px}blockquote{font-size:18px}.panel{padding:13px}.detail .flex{gap:7px}dialog{padding:17px}}
+</style></head>
+<body>
+<section id="boot-help" aria-live="polite">
+<strong>LabelLens　/　直播电商评论质检</strong>
+<h1 id="boot-title">正在打开单机工作台</h1>
+<p id="boot-message">如果页面一直停在这里，当前预览可能限制了脚本或样式。请在文件资源管理器中找到网页，用 Edge 或 Chrome 打开。</p>
+<ol>
+<li>直接使用　双击 <b>index.html</b> 或 <b>LabelLens-2.1.html</b>，可导入、复核并下载交付包。</li>
+<li>长期保存　完整解压项目，双击 <b>start.cmd</b>，保留启动窗口。</li>
+</ol>
+<p>操作 SOP　导入已脱敏评论 → 筛查错标和分歧 → 人工复核 → 确认没有未决项后交付</p>
+</section>
+<div id="app-root" hidden></div>
+<template id="app-template">
+<header><div class="wrap flex">
+<div class="logo"><svg viewBox="0 0 40 40" width="36" height="36" fill="none"><rect width="40" height="40" rx="12" fill="#a6f3d5"/><circle cx="18" cy="18" r="10" stroke="#14394b" stroke-width="3"/><path d="m25 25 7 7M13 18l4 4 7-8" stroke="#14394b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>LabelLens</div>
+<nav><button data-page="work" class="current">质检工作台</button><button data-page="insight">质量分析</button><button data-page="sop">操作 SOP</button></nav>
+<span class="sp"></span><span id="status">正在加载</span><button id="identity">复核员</button>
+</div></header>
+<main class="wrap">
+<div id="warning" role="status" hidden></div>
+<div class="flex heading"><div class="sp"><h1>直播电商评论质检</h1><p>在评论进入意图模型训练集前，核查错标和分歧，记录修正依据，交付可追溯的数据。</p></div>
+<button id="importBtn">＋ 导入批次</button><button id="exportBtn" class="primary">导出与交接 ↗</button></div>
+<div id="sopbar"><button data-page="sop" class="stepTitle">质检 SOP ↗</button>
+<button class="step" id="stepImport"><i>1</i>导入已标评论</button><b>›</b>
+<button class="step" data-page="insight"><i>2</i>规则筛查与抽检</button><b>›</b>
+<button class="step" id="stepReview"><i>3</i>复核或升级争议</button><b>›</b>
+<button class="step" id="stepExport"><i>4</i>核对后交付</button></div>
+<div class="flex batch"><label for="batches">当前批次</label><select id="batches"></select><span id="meta"></span><span class="sp"></span><button id="reload" class="plain">刷新状态</button></div>
+<div id="metrics" class="metrics"></div>
+<section id="work" class="view">
+<div class="desk">
+<article class="panel queue"><div class="flex"><h2 class="sp">任务队列 <small id="count"></small></h2><button id="planBtn" class="accent">按工时排程</button></div>
+<div class="tabs" id="tabs"></div>
+<div class="filters"><input type="search" id="search" placeholder="搜索编号或评论" aria-label="搜索编号或评论"><select id="lang" aria-label="语言"><option value="">所有语言</option><option value="zh">中文</option><option value="en">英语</option><option value="es">西语</option></select><select id="reason" aria-label="筛查原因"><option value="">全部原因</option></select></div>
+<div id="chosen" hidden></div><div id="list"></div><div class="flex paging"><button id="prev">上一页</button><small class="sp" id="pages"></small><button id="next">下一页</button></div></article>
+<article class="panel detail" id="detail"></article>
+</div></section>
+<section id="insight" class="view" hidden></section>
+<section id="sop" class="view" hidden>
+<article class="panel guide"><h2>质检作业指南　<small>LL-QA 2.1 · 单标签任务</small></h2>
+<p>适用于已完成首轮标注的中、英、西语直播购物评论。复核人负责识别购买者此刻希望解决的问题。出现混合诉求且无法判断主次时，把样本交给业务负责人裁决。</p>
+<div class="guideGrid">
+<div><h3>01　准备与导入</h3><p>先移除姓名、电话、真实订单号等信息。导入 UTF-8 CSV 或从表格粘贴，检查编号、语言、评论、标签映射。新业务或规则变更时，建议将一致样本抽检比例设为 100%。</p></div>
+<div><h3>02　检查风险</h3><p>同文异标先对照关联记录。多意图要区分背景和请求，否定句要排除被否定的动作。未命中不能直接判“其他”。抽检按编号稳定分桶，实际数量会浮动。</p></div>
+<div><h3>03　记录复核结论</h3><p>先看原文，再核对原标、命中词和标签边界。选择终标和原因，写下依据，在输入框内按 Ctrl + Enter 提交。证据不足就升级争议，在“争议”中依据补充信息裁决。此操作只登记，不会通知外部人员。</p></div>
+<div><h3>04　验收与交接</h3><p>在质量分析中检查一致抽检。若发现系统性错标，可将对应语言的自动通过记录整组退回人工复核。核查同文终标冲突和争议。未完成时导出交接包，全部通过后导出终版。审计记录单独保管。</p></div>
+</div><h3>五类标签的判定边界</h3><div id="guideLabels"></div>
+<h3>如何判断容易混淆的评论</h3>
+<p><strong>“这件尺码太小，能换货吗？”</strong>　终标选售后。尺码是原因，换货才是当前请求。</p>
+<p><strong>“我不要退款，能帮我查包裹吗？”</strong>　终标选物流。退款被明确否定，实际请求是查件。</p>
+<p><strong>“这个不对，帮我处理一下。”</strong>　缺少上下文，先升级争议。不能推断为退货或其他。</p>
+<h3>工时排程与指标口径</h3>
+<p>排程只在普通待办中选择组合，争议单独处理。相对权重为重开 10、标签冲突 9、同文异标 8、否定 7、多意图 6、无命中 3、抽检 1。多意图和无命中按 2 分钟，其余 1 分钟。0-1 背包在预算内最大化总权重，假设值不代表真实概率或工时。顺序策略遇到首个超预算任务就停止。</p>
+<p>完成数含自动通过和人工终审。人工改标率仅统计已人工复核的记录。风险队列有选择偏差，不能推算整批准确率。重新核查或升级后，旧决定留在历史中，当前记录退出完成集。时间戳以 UTC 保存。</p>
+<button class="primary" data-page="work">返回工作台</button></article></section>
+<footer>LabelLens 2.1　 /　单机质检工具　·　仅处理获准使用的脱敏数据　·　自动建议需人工核查</footer>
+</main>
+<dialog id="modal"><div class="flex"><h2 id="title" class="sp"></h2><button id="close" aria-label="关闭">✕</button></div><div id="body"></div><div id="error" role="alert"></div></dialog>
+<div id="toast" role="status" hidden></div>
+</template>
+<script type="application/json" id="seed">{"batch": "9fb6d5121bd6b01c2828", "demo": "9fb6d5121bd6b01c2828", "rows": [{"id": "C01", "lang": "zh", "text": "下单三天还没发货怎么办？", "label": "product", "reason": "mismatch", "evidence": {"delivery": "发货"}, "suggestion": "delivery", "final": null, "version": "rules-2.0", "negation": null, "explanation": "命中的意图与原标签不一致。确认关键词是否指向用户的实际诉求。", "related_ids": [], "related_count": 0, "history": [], "revision": 0, "reopened": false, "escalated": false}, {"id": "C02", "lang": "en", "text": "Where is my refund?", "label": "delivery", "reason": "mismatch", "evidence": {"refund": "refund"}, "suggestion": "refund", "final": null, "version": "rules-2.0", "negation": null, "explanation": "命中的意图与原标签不一致。确认关键词是否指向用户的实际诉求。", "related_ids": [], "related_count": 0, "history": [], "revision": 0, "reopened": false, "escalated": false}, {"id": "C03", "lang": "es", "text": "¿Qué talla lleva la modelo?", "label": "product", "reason": "pass", "evidence": {"product": "talla"}, "suggestion": "product", "final": "product", "version": "rules-2.0", "negation": null, "explanation": "单一意图与原标签一致，未触发其他风险条件。自动通过不代表人工确认。", "related_ids": [], "related_count": 0, "history": [], "revision": 0, "reopened": false, "escalated": false}, {"id": "C04", "lang": "zh", "text": "有优惠券吗", "label": "product", "reason": "conflict", "evidence": {"promo": "优惠券"}, "suggestion": "promo", "final": null, "version": "rules-2.0", "negation": null, "explanation": "同一评论存在不同原标签。对照关联样本，按同一标准判断主诉求。", "related_ids": ["C05"], "related_count": 1, "history": [], "revision": 0, "reopened": false, "escalated": false}, {"id": "C05", "lang": "zh", "text": "有优惠券吗", "label": "promo", "reason": "conflict", "evidence": {"promo": "优惠券"}, "suggestion": "promo", "final": null, "version": "rules-2.0", "negation": null, "explanation": "同一评论存在不同原标签。对照关联样本，按同一标准判断主诉求。", "related_ids": ["C04"], "related_count": 1, "history": [], "revision": 0, "reopened": false, "escalated": false}, {"id": "C06", "lang": "en", "text": "Can I return this size?", "label": "product", "reason": "ambiguous", "evidence": {"product": "size", "refund": "return"}, "suggestion": null, "final": null, "version": "rules-2.0", "negation": null, "explanation": "同时涉及多个意图。区分用户正在请求的操作和背景信息。", "related_ids": [], "related_count": 0, "history": [], "revision": 0, "reopened": false, "escalated": false}, {"id": "C07", "lang": "zh", "text": "这个颜色还有吗", "label": "product", "reason": "pass", "evidence": {"product": "颜色"}, "suggestion": "product", "final": "product", "version": "rules-2.0", "negation": null, "explanation": "单一意图与原标签一致，未触发其他风险条件。自动通过不代表人工确认。", "related_ids": [], "related_count": 0, "history": [], "revision": 0, "reopened": false, "escalated": false}, {"id": "C08", "lang": "es", "text": "¿Cuándo llega mi envío?", "label": "delivery", "reason": "pass", "evidence": {"delivery": "envío"}, "suggestion": "delivery", "final": "delivery", "version": "rules-2.0", "negation": null, "explanation": "单一意图与原标签一致，未触发其他风险条件。自动通过不代表人工确认。", "related_ids": [], "related_count": 0, "history": [], "revision": 0, "reopened": false, "escalated": false}, {"id": "C09", "lang": "zh", "text": "为啥一直卡在这里", "label": "other", "reason": "unknown", "evidence": {}, "suggestion": null, "final": null, "version": "rules-2.0", "negation": null, "explanation": "未找到明确的领域关键词。阅读完整评论，不能仅凭未命中就标为其他。", "related_ids": [], "related_count": 0, "history": [], "revision": 0, "reopened": false, "escalated": false}, {"id": "C10", "lang": "en", "text": "Does this coupon work today?", "label": "promo", "reason": "pass", "evidence": {"promo": "coupon"}, "suggestion": "promo", "final": "promo", "version": "rules-2.0", "negation": null, "explanation": "单一意图与原标签一致，未触发其他风险条件。自动通过不代表人工确认。", "related_ids": [], "related_count": 0, "history": [], "revision": 0, "reopened": false, "escalated": false}, {"id": "C11", "lang": "zh", "text": "申请退款以后运费谁出", "label": "refund", "reason": "ambiguous", "evidence": {"delivery": "运费", "refund": "退款"}, "suggestion": null, "final": null, "version": "rules-2.0", "negation": null, "explanation": "同时涉及多个意图。区分用户正在请求的操作和背景信息。", "related_ids": [], "related_count": 0, "history": [], "revision": 0, "reopened": false, "escalated": false}, {"id": "C12", "lang": "es", "text": "Quiero un reembolso", "label": "refund", "reason": "pass", "evidence": {"refund": "reembolso"}, "suggestion": "refund", "final": "refund", "version": "rules-2.0", "negation": null, "explanation": "单一意图与原标签一致，未触发其他风险条件。自动通过不代表人工确认。", "related_ids": [], "related_count": 0, "history": [], "revision": 0, "reopened": false, "escalated": false}, {"id": "C13", "lang": "en", "text": "My tracking link is broken", "label": "delivery", "reason": "audit", "evidence": {"delivery": "tracking"}, "suggestion": "delivery", "final": null, "version": "rules-2.0", "negation": null, "explanation": "原标签和规则一致，进入稳定抽检。独立判断，检查规则是否遗漏上下文。", "related_ids": [], "related_count": 0, "history": [], "revision": 0, "reopened": false, "escalated": false}, {"id": "C14", "lang": "zh", "text": "这款材质是什么", "label": "product", "reason": "pass", "evidence": {"product": "材质"}, "suggestion": "product", "final": "product", "version": "rules-2.0", "negation": null, "explanation": "单一意图与原标签一致，未触发其他风险条件。自动通过不代表人工确认。", "related_ids": [], "related_count": 0, "history": [], "revision": 0, "reopened": false, "escalated": false}, {"id": "C15", "lang": "en", "text": "Any discount for two?", "label": "promo", "reason": "pass", "evidence": {"promo": "discount"}, "suggestion": "promo", "final": "promo", "version": "rules-2.0", "negation": null, "explanation": "单一意图与原标签一致，未触发其他风险条件。自动通过不代表人工确认。", "related_ids": [], "related_count": 0, "history": [], "revision": 0, "reopened": false, "escalated": false}, {"id": "C16", "lang": "zh", "text": "怎么换货", "label": "refund", "reason": "audit", "evidence": {"refund": "换货"}, "suggestion": "refund", "final": null, "version": "rules-2.0", "negation": null, "explanation": "原标签和规则一致，进入稳定抽检。独立判断，检查规则是否遗漏上下文。", "related_ids": [], "related_count": 0, "history": [], "revision": 0, "reopened": false, "escalated": false}, {"id": "C17", "lang": "es", "text": "¿Me dan un descuento?", "label": "promo", "reason": "pass", "evidence": {"promo": "descuento"}, "suggestion": "promo", "final": "promo", "version": "rules-2.0", "negation": null, "explanation": "单一意图与原标签一致，未触发其他风险条件。自动通过不代表人工确认。", "related_ids": [], "related_count": 0, "history": [], "revision": 0, "reopened": false, "escalated": false}, {"id": "C18", "lang": "en", "text": "Is this available in blue?", "label": "other", "reason": "unknown", "evidence": {}, "suggestion": null, "final": null, "version": "rules-2.0", "negation": null, "explanation": "未找到明确的领域关键词。阅读完整评论，不能仅凭未命中就标为其他。", "related_ids": [], "related_count": 0, "history": [], "revision": 0, "reopened": false, "escalated": false}], "labels": ["product", "promo", "delivery", "refund", "other"], "model": false, "batches": [{"id": "9fb6d5121bd6b01c2828", "name": "直播购物 · 多语言训练场", "sample": 10, "created": null}], "conflicts": []}</script>
+<script type="application/json" id="portable-rules">{"version": "rules-2.0", "columns": ["id", "lang", "text", "label"], "headers": {"编号": "id", "样本编号": "id", "样本id": "id", "语言": "lang", "评论": "text", "评论内容": "text", "文本": "text", "标签": "label", "原标签": "label"}, "languages": ["zh", "en", "es"], "langAliases": {"中文": "zh", "英文": "en", "英语": "en", "西语": "es", "西班牙语": "es"}, "labels": ["product", "promo", "delivery", "refund", "other"], "labelAliases": {"商品属性": "product", "优惠": "promo", "物流": "delivery", "售后": "refund", "其他": "other"}, "maxRows": 2000, "maxText": 1000, "maxId": 64, "keywords": {"product": "(?:尺码|尺寸|成分|材质|颜色|面料|色号|规格)|(?=[a-z])(?\u003c![a-z0-9_À-ÖØ-öø-ÿĀ-ſ])(?:sizes?|sizing|materials?|colou?rs?|ingredients?|fabric|tallas?|colores|colorido|materiales|ingredientes|tejido)(?![a-z0-9_À-ÖØ-öø-ÿĀ-ſ])", "promo": "(?:优惠券|优惠|折扣|满减|打折|领券|折扣码|促销|券)|(?=[a-z])(?\u003c![a-z0-9_À-ÖØ-öø-ÿĀ-ſ])(?:discounts?|coupons?|promos?|promotions?|vouchers?|descuentos?|cup[oó]n|cupones|ofertas?|promoci[oó]n|promociones)(?![a-z0-9_À-ÖØ-öø-ÿĀ-ſ])", "delivery": "(?:发货|物流|配送|运费|到货|快递|包邮|包裹|运单|签收)|(?=[a-z])(?\u003c![a-z0-9_À-ÖØ-öø-ÿĀ-ſ])(?:ships?|shipping|shipped|tracking|delivery|deliveries|postage|parcels?|packages?|env[ií]os?|entregas?|paquetes?|rastreo|rastrear|seguimiento)(?![a-z0-9_À-ÖØ-öø-ÿĀ-ſ])", "refund": "(?:退货|退款|换货|退换|退钱|退回|退费)|(?=[a-z])(?\u003c![a-z0-9_À-ÖØ-öø-ÿĀ-ſ])(?:refunds?|refunded|returns?|returning|exchanges?|devoluci[oó]n|devoluciones|reembolsos?|devolver)(?![a-z0-9_À-ÖØ-öø-ÿĀ-ſ])"}, "negative": "(?:不想|不要|不用|无需|不是|别给|不需要|并非|不打算|没要求|不考虑)|(?=[a-z])(?\u003c![a-z0-9_À-ÖØ-öø-ÿĀ-ſ])(?:no|not|never|nunca|sin|tampoco|cannot|(?:do|does|did|wo|is|are|ca|would|could|should)n['’]t)(?![a-z0-9_À-ÖØ-öø-ÿĀ-ſ])", "explanations": {"conflict": "同一评论存在不同原标签。对照关联样本，按同一标准判断主诉求。", "ambiguous": "同时涉及多个意图。区分用户正在请求的操作和背景信息。", "negation": "命中了否定词。检查用户是否否认了某个操作，避免仅按关键词改标。", "unknown": "未找到明确的领域关键词。阅读完整评论，不能仅凭未命中就标为其他。", "mismatch": "命中的意图与原标签不一致。确认关键词是否指向用户的实际诉求。", "audit": "原标签和规则一致，进入稳定抽检。独立判断，检查规则是否遗漏上下文。", "pass": "单一意图与原标签一致，未触发其他风险条件。自动通过不代表人工确认。"}, "casefold": {"A": "a", "B": "b", "C": "c", "D": "d", "E": "e", "F": "f", "G": "g", "H": "h", "I": "i", "J": "j", "K": "k", "L": "l", "M": "m", "N": "n", "O": "o", "P": "p", "Q": "q", "R": "r", "S": "s", "T": "t", "U": "u", "V": "v", "W": "w", "X": "x", "Y": "y", "Z": "z", "µ": "μ", "À": "à", "Á": "á", "Â": "â", "Ã": "ã", "Ä": "ä", "Å": "å", "Æ": "æ", "Ç": "ç", "È": "è", "É": "é", "Ê": "ê", "Ë": "ë", "Ì": "ì", "Í": "í", "Î": "î", "Ï": "ï", "Ð": "ð", "Ñ": "ñ", "Ò": "ò", "Ó": "ó", "Ô": "ô", "Õ": "õ", "Ö": "ö", "Ø": "ø", "Ù": "ù", "Ú": "ú", "Û": "û", "Ü": "ü", "Ý": "ý", "Þ": "þ", "ß": "ss", "Ā": "ā", "Ă": "ă", "Ą": "ą", "Ć": "ć", "Ĉ": "ĉ", "Ċ": "ċ", "Č": "č", "Ď": "ď", "Đ": "đ", "Ē": "ē", "Ĕ": "ĕ", "Ė": "ė", "Ę": "ę", "Ě": "ě", "Ĝ": "ĝ", "Ğ": "ğ", "Ġ": "ġ", "Ģ": "ģ", "Ĥ": "ĥ", "Ħ": "ħ", "Ĩ": "ĩ", "Ī": "ī", "Ĭ": "ĭ", "Į": "į", "İ": "i̇", "Ĳ": "ĳ", "Ĵ": "ĵ", "Ķ": "ķ", "Ĺ": "ĺ", "Ļ": "ļ", "Ľ": "ľ", "Ŀ": "ŀ", "Ł": "ł", "Ń": "ń", "Ņ": "ņ", "Ň": "ň", "ŉ": "ʼn", "Ŋ": "ŋ", "Ō": "ō", "Ŏ": "ŏ", "Ő": "ő", "Œ": "œ", "Ŕ": "ŕ", "Ŗ": "ŗ", "Ř": "ř", "Ś": "ś", "Ŝ": "ŝ", "Ş": "ş", "Š": "š", "Ţ": "ţ", "Ť": "ť", "Ŧ": "ŧ", "Ũ": "ũ", "Ū": "ū", "Ŭ": "ŭ", "Ů": "ů", "Ű": "ű", "Ų": "ų", "Ŵ": "ŵ", "Ŷ": "ŷ", "Ÿ": "ÿ", "Ź": "ź", "Ż": "ż", "Ž": "ž", "ſ": "s", "Ɓ": "ɓ", "Ƃ": "ƃ", "Ƅ": "ƅ", "Ɔ": "ɔ", "Ƈ": "ƈ", "Ɖ": "ɖ", "Ɗ": "ɗ", "Ƌ": "ƌ", "Ǝ": "ǝ", "Ə": "ə", "Ɛ": "ɛ", "Ƒ": "ƒ", "Ɠ": "ɠ", "Ɣ": "ɣ", "Ɩ": "ɩ", "Ɨ": "ɨ", "Ƙ": "ƙ", "Ɯ": "ɯ", "Ɲ": "ɲ", "Ɵ": "ɵ", "Ơ": "ơ", "Ƣ": "ƣ", "Ƥ": "ƥ", "Ʀ": "ʀ", "Ƨ": "ƨ", "Ʃ": "ʃ", "Ƭ": "ƭ", "Ʈ": "ʈ", "Ư": "ư", "Ʊ": "ʊ", "Ʋ": "ʋ", "Ƴ": "ƴ", "Ƶ": "ƶ", "Ʒ": "ʒ", "Ƹ": "ƹ", "Ƽ": "ƽ", "Ǆ": "ǆ", "ǅ": "ǆ", "Ǉ": "ǉ", "ǈ": "ǉ", "Ǌ": "ǌ", "ǋ": "ǌ", "Ǎ": "ǎ", "Ǐ": "ǐ", "Ǒ": "ǒ", "Ǔ": "ǔ", "Ǖ": "ǖ", "Ǘ": "ǘ", "Ǚ": "ǚ", "Ǜ": "ǜ", "Ǟ": "ǟ", "Ǡ": "ǡ", "Ǣ": "ǣ", "Ǥ": "ǥ", "Ǧ": "ǧ", "Ǩ": "ǩ", "Ǫ": "ǫ", "Ǭ": "ǭ", "Ǯ": "ǯ", "ǰ": "ǰ", "Ǳ": "ǳ", "ǲ": "ǳ", "Ǵ": "ǵ", "Ƕ": "ƕ", "Ƿ": "ƿ", "Ǹ": "ǹ", "Ǻ": "ǻ", "Ǽ": "ǽ", "Ǿ": "ǿ", "Ȁ": "ȁ", "Ȃ": "ȃ", "Ȅ": "ȅ", "Ȇ": "ȇ", "Ȉ": "ȉ", "Ȋ": "ȋ", "Ȍ": "ȍ", "Ȏ": "ȏ", "Ȑ": "ȑ", "Ȓ": "ȓ", "Ȕ": "ȕ", "Ȗ": "ȗ", "Ș": "ș", "Ț": "ț", "Ȝ": "ȝ", "Ȟ": "ȟ", "Ƞ": "ƞ", "Ȣ": "ȣ", "Ȥ": "ȥ", "Ȧ": "ȧ", "Ȩ": "ȩ", "Ȫ": "ȫ", "Ȭ": "ȭ", "Ȯ": "ȯ", "Ȱ": "ȱ", "Ȳ": "ȳ", "Ⱥ": "ⱥ", "Ȼ": "ȼ", "Ƚ": "ƚ", "Ⱦ": "ⱦ", "Ɂ": "ɂ", "Ƀ": "ƀ", "Ʉ": "ʉ", "Ʌ": "ʌ", "Ɇ": "ɇ", "Ɉ": "ɉ", "Ɋ": "ɋ", "Ɍ": "ɍ", "Ɏ": "ɏ", "ͅ": "ι", "Ͱ": "ͱ", "Ͳ": "ͳ", "Ͷ": "ͷ", "Ϳ": "ϳ", "Ά": "ά", "Έ": "έ", "Ή": "ή", "Ί": "ί", "Ό": "ό", "Ύ": "ύ", "Ώ": "ώ", "ΐ": "ΐ", "Α": "α", "Β": "β", "Γ": "γ", "Δ": "δ", "Ε": "ε", "Ζ": "ζ", "Η": "η", "Θ": "θ", "Ι": "ι", "Κ": "κ", "Λ": "λ", "Μ": "μ", "Ν": "ν", "Ξ": "ξ", "Ο": "ο", "Π": "π", "Ρ": "ρ", "Σ": "σ", "Τ": "τ", "Υ": "υ", "Φ": "φ", "Χ": "χ", "Ψ": "ψ", "Ω": "ω", "Ϊ": "ϊ", "Ϋ": "ϋ", "ΰ": "ΰ", "ς": "σ", "Ϗ": "ϗ", "ϐ": "β", "ϑ": "θ", "ϕ": "φ", "ϖ": "π", "Ϙ": "ϙ", "Ϛ": "ϛ", "Ϝ": "ϝ", "Ϟ": "ϟ", "Ϡ": "ϡ", "Ϣ": "ϣ", "Ϥ": "ϥ", "Ϧ": "ϧ", "Ϩ": "ϩ", "Ϫ": "ϫ", "Ϭ": "ϭ", "Ϯ": "ϯ", "ϰ": "κ", "ϱ": "ρ", "ϴ": "θ", "ϵ": "ε", "Ϸ": "ϸ", "Ϲ": "ϲ", "Ϻ": "ϻ", "Ͻ": "ͻ", "Ͼ": "ͼ", "Ͽ": "ͽ", "Ѐ": "ѐ", "Ё": "ё", "Ђ": "ђ", "Ѓ": "ѓ", "Є": "є", "Ѕ": "ѕ", "І": "і", "Ї": "ї", "Ј": "ј", "Љ": "љ", "Њ": "њ", "Ћ": "ћ", "Ќ": "ќ", "Ѝ": "ѝ", "Ў": "ў", "Џ": "џ", "А": "а", "Б": "б", "В": "в", "Г": "г", "Д": "д", "Е": "е", "Ж": "ж", "З": "з", "И": "и", "Й": "й", "К": "к", "Л": "л", "М": "м", "Н": "н", "О": "о", "П": "п", "Р": "р", "С": "с", "Т": "т", "У": "у", "Ф": "ф", "Х": "х", "Ц": "ц", "Ч": "ч", "Ш": "ш", "Щ": "щ", "Ъ": "ъ", "Ы": "ы", "Ь": "ь", "Э": "э", "Ю": "ю", "Я": "я", "Ѡ": "ѡ", "Ѣ": "ѣ", "Ѥ": "ѥ", "Ѧ": "ѧ", "Ѩ": "ѩ", "Ѫ": "ѫ", "Ѭ": "ѭ", "Ѯ": "ѯ", "Ѱ": "ѱ", "Ѳ": "ѳ", "Ѵ": "ѵ", "Ѷ": "ѷ", "Ѹ": "ѹ", "Ѻ": "ѻ", "Ѽ": "ѽ", "Ѿ": "ѿ", "Ҁ": "ҁ", "Ҋ": "ҋ", "Ҍ": "ҍ", "Ҏ": "ҏ", "Ґ": "ґ", "Ғ": "ғ", "Ҕ": "ҕ", "Җ": "җ", "Ҙ": "ҙ", "Қ": "қ", "Ҝ": "ҝ", "Ҟ": "ҟ", "Ҡ": "ҡ", "Ң": "ң", "Ҥ": "ҥ", "Ҧ": "ҧ", "Ҩ": "ҩ", "Ҫ": "ҫ", "Ҭ": "ҭ", "Ү": "ү", "Ұ": "ұ", "Ҳ": "ҳ", "Ҵ": "ҵ", "Ҷ": "ҷ", "Ҹ": "ҹ", "Һ": "һ", "Ҽ": "ҽ", "Ҿ": "ҿ", "Ӏ": "ӏ", "Ӂ": "ӂ", "Ӄ": "ӄ", "Ӆ": "ӆ", "Ӈ": "ӈ", "Ӊ": "ӊ", "Ӌ": "ӌ", "Ӎ": "ӎ", "Ӑ": "ӑ", "Ӓ": "ӓ", "Ӕ": "ӕ", "Ӗ": "ӗ", "Ә": "ә", "Ӛ": "ӛ", "Ӝ": "ӝ", "Ӟ": "ӟ", "Ӡ": "ӡ", "Ӣ": "ӣ", "Ӥ": "ӥ", "Ӧ": "ӧ", "Ө": "ө", "Ӫ": "ӫ", "Ӭ": "ӭ", "Ӯ": "ӯ", "Ӱ": "ӱ", "Ӳ": "ӳ", "Ӵ": "ӵ", "Ӷ": "ӷ", "Ӹ": "ӹ", "Ӻ": "ӻ", "Ӽ": "ӽ", "Ӿ": "ӿ", "Ԁ": "ԁ", "Ԃ": "ԃ", "Ԅ": "ԅ", "Ԇ": "ԇ", "Ԉ": "ԉ", "Ԋ": "ԋ", "Ԍ": "ԍ", "Ԏ": "ԏ", "Ԑ": "ԑ", "Ԓ": "ԓ", "Ԕ": "ԕ", "Ԗ": "ԗ", "Ԙ": "ԙ", "Ԛ": "ԛ", "Ԝ": "ԝ", "Ԟ": "ԟ", "Ԡ": "ԡ", "Ԣ": "ԣ", "Ԥ": "ԥ", "Ԧ": "ԧ", "Ԩ": "ԩ", "Ԫ": "ԫ", "Ԭ": "ԭ", "Ԯ": "ԯ", "Ա": "ա", "Բ": "բ", "Գ": "գ", "Դ": "դ", "Ե": "ե", "Զ": "զ", "Է": "է", "Ը": "ը", "Թ": "թ", "Ժ": "ժ", "Ի": "ի", "Լ": "լ", "Խ": "խ", "Ծ": "ծ", "Կ": "կ", "Հ": "հ", "Ձ": "ձ", "Ղ": "ղ", "Ճ": "ճ", "Մ": "մ", "Յ": "յ", "Ն": "ն", "Շ": "շ", "Ո": "ո", "Չ": "չ", "Պ": "պ", "Ջ": "ջ", "Ռ": "ռ", "Ս": "ս", "Վ": "վ", "Տ": "տ", "Ր": "ր", "Ց": "ց", "Ւ": "ւ", "Փ": "փ", "Ք": "ք", "Օ": "օ", "Ֆ": "ֆ", "և": "եւ", "Ⴀ": "ⴀ", "Ⴁ": "ⴁ", "Ⴂ": "ⴂ", "Ⴃ": "ⴃ", "Ⴄ": "ⴄ", "Ⴅ": "ⴅ", "Ⴆ": "ⴆ", "Ⴇ": "ⴇ", "Ⴈ": "ⴈ", "Ⴉ": "ⴉ", "Ⴊ": "ⴊ", "Ⴋ": "ⴋ", "Ⴌ": "ⴌ", "Ⴍ": "ⴍ", "Ⴎ": "ⴎ", "Ⴏ": "ⴏ", "Ⴐ": "ⴐ", "Ⴑ": "ⴑ", "Ⴒ": "ⴒ", "Ⴓ": "ⴓ", "Ⴔ": "ⴔ", "Ⴕ": "ⴕ", "Ⴖ": "ⴖ", "Ⴗ": "ⴗ", "Ⴘ": "ⴘ", "Ⴙ": "ⴙ", "Ⴚ": "ⴚ", "Ⴛ": "ⴛ", "Ⴜ": "ⴜ", "Ⴝ": "ⴝ", "Ⴞ": "ⴞ", "Ⴟ": "ⴟ", "Ⴠ": "ⴠ", "Ⴡ": "ⴡ", "Ⴢ": "ⴢ", "Ⴣ": "ⴣ", "Ⴤ": "ⴤ", "Ⴥ": "ⴥ", "Ⴧ": "ⴧ", "Ⴭ": "ⴭ", "ᏸ": "Ᏸ", "ᏹ": "Ᏹ", "ᏺ": "Ᏺ", "ᏻ": "Ᏻ", "ᏼ": "Ᏼ", "ᏽ": "Ᏽ", "ᲀ": "в", "ᲁ": "д", "ᲂ": "о", "ᲃ": "с", "ᲄ": "т", "ᲅ": "т", "ᲆ": "ъ", "ᲇ": "ѣ", "ᲈ": "ꙋ", "Ა": "ა", "Ბ": "ბ", "Გ": "გ", "Დ": "დ", "Ე": "ე", "Ვ": "ვ", "Ზ": "ზ", "Თ": "თ", "Ი": "ი", "Კ": "კ", "Ლ": "ლ", "Მ": "მ", "Ნ": "ნ", "Ო": "ო", "Პ": "პ", "Ჟ": "ჟ", "Რ": "რ", "Ს": "ს", "Ტ": "ტ", "Უ": "უ", "Ფ": "ფ", "Ქ": "ქ", "Ღ": "ღ", "Ყ": "ყ", "Შ": "შ", "Ჩ": "ჩ", "Ც": "ც", "Ძ": "ძ", "Წ": "წ", "Ჭ": "ჭ", "Ხ": "ხ", "Ჯ": "ჯ", "Ჰ": "ჰ", "Ჱ": "ჱ", "Ჲ": "ჲ", "Ჳ": "ჳ", "Ჴ": "ჴ", "Ჵ": "ჵ", "Ჶ": "ჶ", "Ჷ": "ჷ", "Ჸ": "ჸ", "Ჹ": "ჹ", "Ჺ": "ჺ", "Ჽ": "ჽ", "Ჾ": "ჾ", "Ჿ": "ჿ", "Ḁ": "ḁ", "Ḃ": "ḃ", "Ḅ": "ḅ", "Ḇ": "ḇ", "Ḉ": "ḉ", "Ḋ": "ḋ", "Ḍ": "ḍ", "Ḏ": "ḏ", "Ḑ": "ḑ", "Ḓ": "ḓ", "Ḕ": "ḕ", "Ḗ": "ḗ", "Ḙ": "ḙ", "Ḛ": "ḛ", "Ḝ": "ḝ", "Ḟ": "ḟ", "Ḡ": "ḡ", "Ḣ": "ḣ", "Ḥ": "ḥ", "Ḧ": "ḧ", "Ḩ": "ḩ", "Ḫ": "ḫ", "Ḭ": "ḭ", "Ḯ": "ḯ", "Ḱ": "ḱ", "Ḳ": "ḳ", "Ḵ": "ḵ", "Ḷ": "ḷ", "Ḹ": "ḹ", "Ḻ": "ḻ", "Ḽ": "ḽ", "Ḿ": "ḿ", "Ṁ": "ṁ", "Ṃ": "ṃ", "Ṅ": "ṅ", "Ṇ": "ṇ", "Ṉ": "ṉ", "Ṋ": "ṋ", "Ṍ": "ṍ", "Ṏ": "ṏ", "Ṑ": "ṑ", "Ṓ": "ṓ", "Ṕ": "ṕ", "Ṗ": "ṗ", "Ṙ": "ṙ", "Ṛ": "ṛ", "Ṝ": "ṝ", "Ṟ": "ṟ", "Ṡ": "ṡ", "Ṣ": "ṣ", "Ṥ": "ṥ", "Ṧ": "ṧ", "Ṩ": "ṩ", "Ṫ": "ṫ", "Ṭ": "ṭ", "Ṯ": "ṯ", "Ṱ": "ṱ", "Ṳ": "ṳ", "Ṵ": "ṵ", "Ṷ": "ṷ", "Ṹ": "ṹ", "Ṻ": "ṻ", "Ṽ": "ṽ", "Ṿ": "ṿ", "Ẁ": "ẁ", "Ẃ": "ẃ", "Ẅ": "ẅ", "Ẇ": "ẇ", "Ẉ": "ẉ", "Ẋ": "ẋ", "Ẍ": "ẍ", "Ẏ": "ẏ", "Ẑ": "ẑ", "Ẓ": "ẓ", "Ẕ": "ẕ", "ẖ": "ẖ", "ẗ": "ẗ", "ẘ": "ẘ", "ẙ": "ẙ", "ẚ": "aʾ", "ẛ": "ṡ", "ẞ": "ss", "Ạ": "ạ", "Ả": "ả", "Ấ": "ấ", "Ầ": "ầ", "Ẩ": "ẩ", "Ẫ": "ẫ", "Ậ": "ậ", "Ắ": "ắ", "Ằ": "ằ", "Ẳ": "ẳ", "Ẵ": "ẵ", "Ặ": "ặ", "Ẹ": "ẹ", "Ẻ": "ẻ", "Ẽ": "ẽ", "Ế": "ế", "Ề": "ề", "Ể": "ể", "Ễ": "ễ", "Ệ": "ệ", "Ỉ": "ỉ", "Ị": "ị", "Ọ": "ọ", "Ỏ": "ỏ", "Ố": "ố", "Ồ": "ồ", "Ổ": "ổ", "Ỗ": "ỗ", "Ộ": "ộ", "Ớ": "ớ", "Ờ": "ờ", "Ở": "ở", "Ỡ": "ỡ", "Ợ": "ợ", "Ụ": "ụ", "Ủ": "ủ", "Ứ": "ứ", "Ừ": "ừ", "Ử": "ử", "Ữ": "ữ", "Ự": "ự", "Ỳ": "ỳ", "Ỵ": "ỵ", "Ỷ": "ỷ", "Ỹ": "ỹ", "Ỻ": "ỻ", "Ỽ": "ỽ", "Ỿ": "ỿ", "Ἀ": "ἀ", "Ἁ": "ἁ", "Ἂ": "ἂ", "Ἃ": "ἃ", "Ἄ": "ἄ", "Ἅ": "ἅ", "Ἆ": "ἆ", "Ἇ": "ἇ", "Ἐ": "ἐ", "Ἑ": "ἑ", "Ἒ": "ἒ", "Ἓ": "ἓ", "Ἔ": "ἔ", "Ἕ": "ἕ", "Ἠ": "ἠ", "Ἡ": "ἡ", "Ἢ": "ἢ", "Ἣ": "ἣ", "Ἤ": "ἤ", "Ἥ": "ἥ", "Ἦ": "ἦ", "Ἧ": "ἧ", "Ἰ": "ἰ", "Ἱ": "ἱ", "Ἲ": "ἲ", "Ἳ": "ἳ", "Ἴ": "ἴ", "Ἵ": "ἵ", "Ἶ": "ἶ", "Ἷ": "ἷ", "Ὀ": "ὀ", "Ὁ": "ὁ", "Ὂ": "ὂ", "Ὃ": "ὃ", "Ὄ": "ὄ", "Ὅ": "ὅ", "ὐ": "ὐ", "ὒ": "ὒ", "ὔ": "ὔ", "ὖ": "ὖ", "Ὑ": "ὑ", "Ὓ": "ὓ", "Ὕ": "ὕ", "Ὗ": "ὗ", "Ὠ": "ὠ", "Ὡ": "ὡ", "Ὢ": "ὢ", "Ὣ": "ὣ", "Ὤ": "ὤ", "Ὥ": "ὥ", "Ὦ": "ὦ", "Ὧ": "ὧ", "ᾀ": "ἀι", "ᾁ": "ἁι", "ᾂ": "ἂι", "ᾃ": "ἃι", "ᾄ": "ἄι", "ᾅ": "ἅι", "ᾆ": "ἆι", "ᾇ": "ἇι", "ᾈ": "ἀι", "ᾉ": "ἁι", "ᾊ": "ἂι", "ᾋ": "ἃι", "ᾌ": "ἄι", "ᾍ": "ἅι", "ᾎ": "ἆι", "ᾏ": "ἇι", "ᾐ": "ἠι", "ᾑ": "ἡι", "ᾒ": "ἢι", "ᾓ": "ἣι", "ᾔ": "ἤι", "ᾕ": "ἥι", "ᾖ": "ἦι", "ᾗ": "ἧι", "ᾘ": "ἠι", "ᾙ": "ἡι", "ᾚ": "ἢι", "ᾛ": "ἣι", "ᾜ": "ἤι", "ᾝ": "ἥι", "ᾞ": "ἦι", "ᾟ": "ἧι", "ᾠ": "ὠι", "ᾡ": "ὡι", "ᾢ": "ὢι", "ᾣ": "ὣι", "ᾤ": "ὤι", "ᾥ": "ὥι", "ᾦ": "ὦι", "ᾧ": "ὧι", "ᾨ": "ὠι", "ᾩ": "ὡι", "ᾪ": "ὢι", "ᾫ": "ὣι", "ᾬ": "ὤι", "ᾭ": "ὥι", "ᾮ": "ὦι", "ᾯ": "ὧι", "ᾲ": "ὰι", "ᾳ": "αι", "ᾴ": "άι", "ᾶ": "ᾶ", "ᾷ": "ᾶι", "Ᾰ": "ᾰ", "Ᾱ": "ᾱ", "Ὰ": "ὰ", "Ά": "ά", "ᾼ": "αι", "ι": "ι", "ῂ": "ὴι", "ῃ": "ηι", "ῄ": "ήι", "ῆ": "ῆ", "ῇ": "ῆι", "Ὲ": "ὲ", "Έ": "έ", "Ὴ": "ὴ", "Ή": "ή", "ῌ": "ηι", "ῒ": "ῒ", "ΐ": "ΐ", "ῖ": "ῖ", "ῗ": "ῗ", "Ῐ": "ῐ", "Ῑ": "ῑ", "Ὶ": "ὶ", "Ί": "ί", "ῢ": "ῢ", "ΰ": "ΰ", "ῤ": "ῤ", "ῦ": "ῦ", "ῧ": "ῧ", "Ῠ": "ῠ", "Ῡ": "ῡ", "Ὺ": "ὺ", "Ύ": "ύ", "Ῥ": "ῥ", "ῲ": "ὼι", "ῳ": "ωι", "ῴ": "ώι", "ῶ": "ῶ", "ῷ": "ῶι", "Ὸ": "ὸ", "Ό": "ό", "Ὼ": "ὼ", "Ώ": "ώ", "ῼ": "ωι", "Ω": "ω", "K": "k", "Å": "å", "Ⅎ": "ⅎ", "Ⅰ": "ⅰ", "Ⅱ": "ⅱ", "Ⅲ": "ⅲ", "Ⅳ": "ⅳ", "Ⅴ": "ⅴ", "Ⅵ": "ⅵ", "Ⅶ": "ⅶ", "Ⅷ": "ⅷ", "Ⅸ": "ⅸ", "Ⅹ": "ⅹ", "Ⅺ": "ⅺ", "Ⅻ": "ⅻ", "Ⅼ": "ⅼ", "Ⅽ": "ⅽ", "Ⅾ": "ⅾ", "Ⅿ": "ⅿ", "Ↄ": "ↄ", "Ⓐ": "ⓐ", "Ⓑ": "ⓑ", "Ⓒ": "ⓒ", "Ⓓ": "ⓓ", "Ⓔ": "ⓔ", "Ⓕ": "ⓕ", "Ⓖ": "ⓖ", "Ⓗ": "ⓗ", "Ⓘ": "ⓘ", "Ⓙ": "ⓙ", "Ⓚ": "ⓚ", "Ⓛ": "ⓛ", "Ⓜ": "ⓜ", "Ⓝ": "ⓝ", "Ⓞ": "ⓞ", "Ⓟ": "ⓟ", "Ⓠ": "ⓠ", "Ⓡ": "ⓡ", "Ⓢ": "ⓢ", "Ⓣ": "ⓣ", "Ⓤ": "ⓤ", "Ⓥ": "ⓥ", "Ⓦ": "ⓦ", "Ⓧ": "ⓧ", "Ⓨ": "ⓨ", "Ⓩ": "ⓩ", "Ⰰ": "ⰰ", "Ⰱ": "ⰱ", "Ⰲ": "ⰲ", "Ⰳ": "ⰳ", "Ⰴ": "ⰴ", "Ⰵ": "ⰵ", "Ⰶ": "ⰶ", "Ⰷ": "ⰷ", "Ⰸ": "ⰸ", "Ⰹ": "ⰹ", "Ⰺ": "ⰺ", "Ⰻ": "ⰻ", "Ⰼ": "ⰼ", "Ⰽ": "ⰽ", "Ⰾ": "ⰾ", "Ⰿ": "ⰿ", "Ⱀ": "ⱀ", "Ⱁ": "ⱁ", "Ⱂ": "ⱂ", "Ⱃ": "ⱃ", "Ⱄ": "ⱄ", "Ⱅ": "ⱅ", "Ⱆ": "ⱆ", "Ⱇ": "ⱇ", "Ⱈ": "ⱈ", "Ⱉ": "ⱉ", "Ⱊ": "ⱊ", "Ⱋ": "ⱋ", "Ⱌ": "ⱌ", "Ⱍ": "ⱍ", "Ⱎ": "ⱎ", "Ⱏ": "ⱏ", "Ⱐ": "ⱐ", "Ⱑ": "ⱑ", "Ⱒ": "ⱒ", "Ⱓ": "ⱓ", "Ⱔ": "ⱔ", "Ⱕ": "ⱕ", "Ⱖ": "ⱖ", "Ⱗ": "ⱗ", "Ⱘ": "ⱘ", "Ⱙ": "ⱙ", "Ⱚ": "ⱚ", "Ⱛ": "ⱛ", "Ⱜ": "ⱜ", "Ⱝ": "ⱝ", "Ⱞ": "ⱞ", "Ⱟ": "ⱟ", "Ⱡ": "ⱡ", "Ɫ": "ɫ", "Ᵽ": "ᵽ", "Ɽ": "ɽ", "Ⱨ": "ⱨ", "Ⱪ": "ⱪ", "Ⱬ": "ⱬ", "Ɑ": "ɑ", "Ɱ": "ɱ", "Ɐ": "ɐ", "Ɒ": "ɒ", "Ⱳ": "ⱳ", "Ⱶ": "ⱶ", "Ȿ": "ȿ", "Ɀ": "ɀ", "Ⲁ": "ⲁ", "Ⲃ": "ⲃ", "Ⲅ": "ⲅ", "Ⲇ": "ⲇ", "Ⲉ": "ⲉ", "Ⲋ": "ⲋ", "Ⲍ": "ⲍ", "Ⲏ": "ⲏ", "Ⲑ": "ⲑ", "Ⲓ": "ⲓ", "Ⲕ": "ⲕ", "Ⲗ": "ⲗ", "Ⲙ": "ⲙ", "Ⲛ": "ⲛ", "Ⲝ": "ⲝ", "Ⲟ": "ⲟ", "Ⲡ": "ⲡ", "Ⲣ": "ⲣ", "Ⲥ": "ⲥ", "Ⲧ": "ⲧ", "Ⲩ": "ⲩ", "Ⲫ": "ⲫ", "Ⲭ": "ⲭ", "Ⲯ": "ⲯ", "Ⲱ": "ⲱ", "Ⲳ": "ⲳ", "Ⲵ": "ⲵ", "Ⲷ": "ⲷ", "Ⲹ": "ⲹ", "Ⲻ": "ⲻ", "Ⲽ": "ⲽ", "Ⲿ": "ⲿ", "Ⳁ": "ⳁ", "Ⳃ": "ⳃ", "Ⳅ": "ⳅ", "Ⳇ": "ⳇ", "Ⳉ": "ⳉ", "Ⳋ": "ⳋ", "Ⳍ": "ⳍ", "Ⳏ": "ⳏ", "Ⳑ": "ⳑ", "Ⳓ": "ⳓ", "Ⳕ": "ⳕ", "Ⳗ": "ⳗ", "Ⳙ": "ⳙ", "Ⳛ": "ⳛ", "Ⳝ": "ⳝ", "Ⳟ": "ⳟ", "Ⳡ": "ⳡ", "Ⳣ": "ⳣ", "Ⳬ": "ⳬ", "Ⳮ": "ⳮ", "Ⳳ": "ⳳ", "Ꙁ": "ꙁ", "Ꙃ": "ꙃ", "Ꙅ": "ꙅ", "Ꙇ": "ꙇ", "Ꙉ": "ꙉ", "Ꙋ": "ꙋ", "Ꙍ": "ꙍ", "Ꙏ": "ꙏ", "Ꙑ": "ꙑ", "Ꙓ": "ꙓ", "Ꙕ": "ꙕ", "Ꙗ": "ꙗ", "Ꙙ": "ꙙ", "Ꙛ": "ꙛ", "Ꙝ": "ꙝ", "Ꙟ": "ꙟ", "Ꙡ": "ꙡ", "Ꙣ": "ꙣ", "Ꙥ": "ꙥ", "Ꙧ": "ꙧ", "Ꙩ": "ꙩ", "Ꙫ": "ꙫ", "Ꙭ": "ꙭ", "Ꚁ": "ꚁ", "Ꚃ": "ꚃ", "Ꚅ": "ꚅ", "Ꚇ": "ꚇ", "Ꚉ": "ꚉ", "Ꚋ": "ꚋ", "Ꚍ": "ꚍ", "Ꚏ": "ꚏ", "Ꚑ": "ꚑ", "Ꚓ": "ꚓ", "Ꚕ": "ꚕ", "Ꚗ": "ꚗ", "Ꚙ": "ꚙ", "Ꚛ": "ꚛ", "Ꜣ": "ꜣ", "Ꜥ": "ꜥ", "Ꜧ": "ꜧ", "Ꜩ": "ꜩ", "Ꜫ": "ꜫ", "Ꜭ": "ꜭ", "Ꜯ": "ꜯ", "Ꜳ": "ꜳ", "Ꜵ": "ꜵ", "Ꜷ": "ꜷ", "Ꜹ": "ꜹ", "Ꜻ": "ꜻ", "Ꜽ": "ꜽ", "Ꜿ": "ꜿ", "Ꝁ": "ꝁ", "Ꝃ": "ꝃ", "Ꝅ": "ꝅ", "Ꝇ": "ꝇ", "Ꝉ": "ꝉ", "Ꝋ": "ꝋ", "Ꝍ": "ꝍ", "Ꝏ": "ꝏ", "Ꝑ": "ꝑ", "Ꝓ": "ꝓ", "Ꝕ": "ꝕ", "Ꝗ": "ꝗ", "Ꝙ": "ꝙ", "Ꝛ": "ꝛ", "Ꝝ": "ꝝ", "Ꝟ": "ꝟ", "Ꝡ": "ꝡ", "Ꝣ": "ꝣ", "Ꝥ": "ꝥ", "Ꝧ": "ꝧ", "Ꝩ": "ꝩ", "Ꝫ": "ꝫ", "Ꝭ": "ꝭ", "Ꝯ": "ꝯ", "Ꝺ": "ꝺ", "Ꝼ": "ꝼ", "Ᵹ": "ᵹ", "Ꝿ": "ꝿ", "Ꞁ": "ꞁ", "Ꞃ": "ꞃ", "Ꞅ": "ꞅ", "Ꞇ": "ꞇ", "Ꞌ": "ꞌ", "Ɥ": "ɥ", "Ꞑ": "ꞑ", "Ꞓ": "ꞓ", "Ꞗ": "ꞗ", "Ꞙ": "ꞙ", "Ꞛ": "ꞛ", "Ꞝ": "ꞝ", "Ꞟ": "ꞟ", "Ꞡ": "ꞡ", "Ꞣ": "ꞣ", "Ꞥ": "ꞥ", "Ꞧ": "ꞧ", "Ꞩ": "ꞩ", "Ɦ": "ɦ", "Ɜ": "ɜ", "Ɡ": "ɡ", "Ɬ": "ɬ", "Ɪ": "ɪ", "Ʞ": "ʞ", "Ʇ": "ʇ", "Ʝ": "ʝ", "Ꭓ": "ꭓ", "Ꞵ": "ꞵ", "Ꞷ": "ꞷ", "Ꞹ": "ꞹ", "Ꞻ": "ꞻ", "Ꞽ": "ꞽ", "Ꞿ": "ꞿ", "Ꟁ": "ꟁ", "Ꟃ": "ꟃ", "Ꞔ": "ꞔ", "Ʂ": "ʂ", "Ᶎ": "ᶎ", "Ꟈ": "ꟈ", "Ꟊ": "ꟊ", "Ꟑ": "ꟑ", "Ꟗ": "ꟗ", "Ꟙ": "ꟙ", "Ꟶ": "ꟶ", "ꭰ": "Ꭰ", "ꭱ": "Ꭱ", "ꭲ": "Ꭲ", "ꭳ": "Ꭳ", "ꭴ": "Ꭴ", "ꭵ": "Ꭵ", "ꭶ": "Ꭶ", "ꭷ": "Ꭷ", "ꭸ": "Ꭸ", "ꭹ": "Ꭹ", "ꭺ": "Ꭺ", "ꭻ": "Ꭻ", "ꭼ": "Ꭼ", "ꭽ": "Ꭽ", "ꭾ": "Ꭾ", "ꭿ": "Ꭿ", "ꮀ": "Ꮀ", "ꮁ": "Ꮁ", "ꮂ": "Ꮂ", "ꮃ": "Ꮃ", "ꮄ": "Ꮄ", "ꮅ": "Ꮅ", "ꮆ": "Ꮆ", "ꮇ": "Ꮇ", "ꮈ": "Ꮈ", "ꮉ": "Ꮉ", "ꮊ": "Ꮊ", "ꮋ": "Ꮋ", "ꮌ": "Ꮌ", "ꮍ": "Ꮍ", "ꮎ": "Ꮎ", "ꮏ": "Ꮏ", "ꮐ": "Ꮐ", "ꮑ": "Ꮑ", "ꮒ": "Ꮒ", "ꮓ": "Ꮓ", "ꮔ": "Ꮔ", "ꮕ": "Ꮕ", "ꮖ": "Ꮖ", "ꮗ": "Ꮗ", "ꮘ": "Ꮘ", "ꮙ": "Ꮙ", "ꮚ": "Ꮚ", "ꮛ": "Ꮛ", "ꮜ": "Ꮜ", "ꮝ": "Ꮝ", "ꮞ": "Ꮞ", "ꮟ": "Ꮟ", "ꮠ": "Ꮠ", "ꮡ": "Ꮡ", "ꮢ": "Ꮢ", "ꮣ": "Ꮣ", "ꮤ": "Ꮤ", "ꮥ": "Ꮥ", "ꮦ": "Ꮦ", "ꮧ": "Ꮧ", "ꮨ": "Ꮨ", "ꮩ": "Ꮩ", "ꮪ": "Ꮪ", "ꮫ": "Ꮫ", "ꮬ": "Ꮬ", "ꮭ": "Ꮭ", "ꮮ": "Ꮮ", "ꮯ": "Ꮯ", "ꮰ": "Ꮰ", "ꮱ": "Ꮱ", "ꮲ": "Ꮲ", "ꮳ": "Ꮳ", "ꮴ": "Ꮴ", "ꮵ": "Ꮵ", "ꮶ": "Ꮶ", "ꮷ": "Ꮷ", "ꮸ": "Ꮸ", "ꮹ": "Ꮹ", "ꮺ": "Ꮺ", "ꮻ": "Ꮻ", "ꮼ": "Ꮼ", "ꮽ": "Ꮽ", "ꮾ": "Ꮾ", "ꮿ": "Ꮿ", "ﬀ": "ff", "ﬁ": "fi", "ﬂ": "fl", "ﬃ": "ffi", "ﬄ": "ffl", "ﬅ": "st", "ﬆ": "st", "ﬓ": "մն", "ﬔ": "մե", "ﬕ": "մի", "ﬖ": "վն", "ﬗ": "մխ", "Ａ": "ａ", "Ｂ": "ｂ", "Ｃ": "ｃ", "Ｄ": "ｄ", "Ｅ": "ｅ", "Ｆ": "ｆ", "Ｇ": "ｇ", "Ｈ": "ｈ", "Ｉ": "ｉ", "Ｊ": "ｊ", "Ｋ": "ｋ", "Ｌ": "ｌ", "Ｍ": "ｍ", "Ｎ": "ｎ", "Ｏ": "ｏ", "Ｐ": "ｐ", "Ｑ": "ｑ", "Ｒ": "ｒ", "Ｓ": "ｓ", "Ｔ": "ｔ", "Ｕ": "ｕ", "Ｖ": "ｖ", "Ｗ": "ｗ", "Ｘ": "ｘ", "Ｙ": "ｙ", "Ｚ": "ｚ", "𐐀": "𐐨", "𐐁": "𐐩", "𐐂": "𐐪", "𐐃": "𐐫", "𐐄": "𐐬", "𐐅": "𐐭", "𐐆": "𐐮", "𐐇": "𐐯", "𐐈": "𐐰", "𐐉": "𐐱", "𐐊": "𐐲", "𐐋": "𐐳", "𐐌": "𐐴", "𐐍": "𐐵", "𐐎": "𐐶", "𐐏": "𐐷", "𐐐": "𐐸", "𐐑": "𐐹", "𐐒": "𐐺", "𐐓": "𐐻", "𐐔": "𐐼", "𐐕": "𐐽", "𐐖": "𐐾", "𐐗": "𐐿", "𐐘": "𐑀", "𐐙": "𐑁", "𐐚": "𐑂", "𐐛": "𐑃", "𐐜": "𐑄", "𐐝": "𐑅", "𐐞": "𐑆", "𐐟": "𐑇", "𐐠": "𐑈", "𐐡": "𐑉", "𐐢": "𐑊", "𐐣": "𐑋", "𐐤": "𐑌", "𐐥": "𐑍", "𐐦": "𐑎", "𐐧": "𐑏", "𐒰": "𐓘", "𐒱": "𐓙", "𐒲": "𐓚", "𐒳": "𐓛", "𐒴": "𐓜", "𐒵": "𐓝", "𐒶": "𐓞", "𐒷": "𐓟", "𐒸": "𐓠", "𐒹": "𐓡", "𐒺": "𐓢", "𐒻": "𐓣", "𐒼": "𐓤", "𐒽": "𐓥", "𐒾": "𐓦", "𐒿": "𐓧", "𐓀": "𐓨", "𐓁": "𐓩", "𐓂": "𐓪", "𐓃": "𐓫", "𐓄": "𐓬", "𐓅": "𐓭", "𐓆": "𐓮", "𐓇": "𐓯", "𐓈": "𐓰", "𐓉": "𐓱", "𐓊": "𐓲", "𐓋": "𐓳", "𐓌": "𐓴", "𐓍": "𐓵", "𐓎": "𐓶", "𐓏": "𐓷", "𐓐": "𐓸", "𐓑": "𐓹", "𐓒": "𐓺", "𐓓": "𐓻", "𐕰": "𐖗", "𐕱": "𐖘", "𐕲": "𐖙", "𐕳": "𐖚", "𐕴": "𐖛", "𐕵": "𐖜", "𐕶": "𐖝", "𐕷": "𐖞", "𐕸": "𐖟", "𐕹": "𐖠", "𐕺": "𐖡", "𐕼": "𐖣", "𐕽": "𐖤", "𐕾": "𐖥", "𐕿": "𐖦", "𐖀": "𐖧", "𐖁": "𐖨", "𐖂": "𐖩", "𐖃": "𐖪", "𐖄": "𐖫", "𐖅": "𐖬", "𐖆": "𐖭", "𐖇": "𐖮", "𐖈": "𐖯", "𐖉": "𐖰", "𐖊": "𐖱", "𐖌": "𐖳", "𐖍": "𐖴", "𐖎": "𐖵", "𐖏": "𐖶", "𐖐": "𐖷", "𐖑": "𐖸", "𐖒": "𐖹", "𐖔": "𐖻", "𐖕": "𐖼", "𐲀": "𐳀", "𐲁": "𐳁", "𐲂": "𐳂", "𐲃": "𐳃", "𐲄": "𐳄", "𐲅": "𐳅", "𐲆": "𐳆", "𐲇": "𐳇", "𐲈": "𐳈", "𐲉": "𐳉", "𐲊": "𐳊", "𐲋": "𐳋", "𐲌": "𐳌", "𐲍": "𐳍", "𐲎": "𐳎", "𐲏": "𐳏", "𐲐": "𐳐", "𐲑": "𐳑", "𐲒": "𐳒", "𐲓": "𐳓", "𐲔": "𐳔", "𐲕": "𐳕", "𐲖": "𐳖", "𐲗": "𐳗", "𐲘": "𐳘", "𐲙": "𐳙", "𐲚": "𐳚", "𐲛": "𐳛", "𐲜": "𐳜", "𐲝": "𐳝", "𐲞": "𐳞", "𐲟": "𐳟", "𐲠": "𐳠", "𐲡": "𐳡", "𐲢": "𐳢", "𐲣": "𐳣", "𐲤": "𐳤", "𐲥": "𐳥", "𐲦": "𐳦", "𐲧": "𐳧", "𐲨": "𐳨", "𐲩": "𐳩", "𐲪": "𐳪", "𐲫": "𐳫", "𐲬": "𐳬", "𐲭": "𐳭", "𐲮": "𐳮", "𐲯": "𐳯", "𐲰": "𐳰", "𐲱": "𐳱", "𐲲": "𐳲", "𑢠": "𑣀", "𑢡": "𑣁", "𑢢": "𑣂", "𑢣": "𑣃", "𑢤": "𑣄", "𑢥": "𑣅", "𑢦": "𑣆", "𑢧": "𑣇", "𑢨": "𑣈", "𑢩": "𑣉", "𑢪": "𑣊", "𑢫": "𑣋", "𑢬": "𑣌", "𑢭": "𑣍", "𑢮": "𑣎", "𑢯": "𑣏", "𑢰": "𑣐", "𑢱": "𑣑", "𑢲": "𑣒", "𑢳": "𑣓", "𑢴": "𑣔", "𑢵": "𑣕", "𑢶": "𑣖", "𑢷": "𑣗", "𑢸": "𑣘", "𑢹": "𑣙", "𑢺": "𑣚", "𑢻": "𑣛", "𑢼": "𑣜", "𑢽": "𑣝", "𑢾": "𑣞", "𑢿": "𑣟", "𖹀": "𖹠", "𖹁": "𖹡", "𖹂": "𖹢", "𖹃": "𖹣", "𖹄": "𖹤", "𖹅": "𖹥", "𖹆": "𖹦", "𖹇": "𖹧", "𖹈": "𖹨", "𖹉": "𖹩", "𖹊": "𖹪", "𖹋": "𖹫", "𖹌": "𖹬", "𖹍": "𖹭", "𖹎": "𖹮", "𖹏": "𖹯", "𖹐": "𖹰", "𖹑": "𖹱", "𖹒": "𖹲", "𖹓": "𖹳", "𖹔": "𖹴", "𖹕": "𖹵", "𖹖": "𖹶", "𖹗": "𖹷", "𖹘": "𖹸", "𖹙": "𖹹", "𖹚": "𖹺", "𖹛": "𖹻", "𖹜": "𖹼", "𖹝": "𖹽", "𖹞": "𖹾", "𖹟": "𖹿", "𞤀": "𞤢", "𞤁": "𞤣", "𞤂": "𞤤", "𞤃": "𞤥", "𞤄": "𞤦", "𞤅": "𞤧", "𞤆": "𞤨", "𞤇": "𞤩", "𞤈": "𞤪", "𞤉": "𞤫", "𞤊": "𞤬", "𞤋": "𞤭", "𞤌": "𞤮", "𞤍": "𞤯", "𞤎": "𞤰", "𞤏": "𞤱", "𞤐": "𞤲", "𞤑": "𞤳", "𞤒": "𞤴", "𞤓": "𞤵", "𞤔": "𞤶", "𞤕": "𞤷", "𞤖": "𞤸", "𞤗": "𞤹", "𞤘": "𞤺", "𞤙": "𞤻", "𞤚": "𞤼", "𞤛": "𞤽", "𞤜": "𞤾", "𞤝": "𞤿", "𞤞": "𞥀", "𞤟": "𞥁", "𞤠": "𞥂", "𞤡": "𞥃"}}</script>
+<script>// All work stays in memory. Data is persisted only by the surrounding UI.
+;(() => {
+  'use strict'
+  const cfg = JSON.parse(document.getElementById('portable-rules').textContent)
+  const rules = Object.entries(cfg.keywords).map(([key, expr]) => [key, new RegExp(expr, 'u')])
+  const negative = new RegExp(cfg.negative, 'u')
+  const encoder = new TextEncoder()
+  const alias = (map, key) => Object.prototype.hasOwnProperty.call(map, key) ? map[key] : key
+  const length = s => Array.from(s).length
+  const isSpace = /[\p{White_Space}\x1c-\x1f]/u
+  function trim(s) {
+    let i=0, j=s.length
+    while (i<j && isSpace.test(s[i])) i++
+    while (j>i && isSpace.test(s[j-1])) j--
+    return s.slice(i,j)
+  }
+  const words = s => trim(s).replace(/[\p{White_Space}\x1c-\x1f]+/gu, ' ')
+  const norm = s => words(Array.from(s.normalize('NFKC'), ch => alias(cfg.casefold, ch)).join(''))
+  const group = s => s.replace(/[ !?。…~]+$/u, '') || s
+  window.portableGroupKey = text => group(norm(text))
+
+  // Local interoperability fallback for HTTP origins without Web Crypto.
+  // Standard SHA-256, used only for non-secret batch IDs and audit buckets.
+  const K = new Uint32Array([
+    0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+  ])
+  const ror = (x, n) => (x >>> n) | (x << (32 - n))
+
+  function checksum(bytes) {
+    const data = new Uint8Array(Math.ceil((bytes.length + 9) / 64) * 64)
+    data.set(bytes)
+    data[bytes.length] = 128
+    const view = new DataView(data.buffer)
+    // Maximum supported upload is 1.5 MB, below the 32-bit length limit.
+    view.setUint32(data.length - 4, bytes.length * 8)
+    const H = new Uint32Array([0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,
+                               0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19])
+    const w = new Uint32Array(64)
+    for (let offset=0; offset<data.length; offset+=64) {
+      for (let i=0; i<16; i++) w[i] = view.getUint32(offset + 4*i)
+      for (let i=16; i<64; i++) {
+        const x = w[i-15], y = w[i-2]
+        w[i] = w[i-16] + (ror(x,7)^ror(x,18)^(x>>>3)) +
+               w[i-7] + (ror(y,17)^ror(y,19)^(y>>>10))
+      }
+      let [a,b,c,d,e,f,g,h] = H
+      for (let i=0; i<64; i++) {
+        const p = h + (ror(e,6)^ror(e,11)^ror(e,25)) + ((e&f)^(~e&g)) + K[i] + w[i]
+        const q = (ror(a,2)^ror(a,13)^ror(a,22)) + ((a&b)^(a&c)^(b&c))
+        h=g; g=f; f=e; e=(d+p)>>>0; d=c; c=b; b=a; a=(p+q)>>>0
+      }
+      H[0]+=a; H[1]+=b; H[2]+=c; H[3]+=d; H[4]+=e; H[5]+=f; H[6]+=g; H[7]+=h
+    }
+    const digest = new DataView(new ArrayBuffer(32))
+    H.forEach((v,i) => digest.setUint32(i*4,v))
+    return new Uint8Array(digest.buffer)
+  }
+
+  async function batchId(rows, sample) {
+    // Match json.dumps(..., ensure_ascii=True) exactly, including spaces.
+    const quote = s => JSON.stringify(s).replace(/[\x7f-\uffff]/g,
+      c => '\\u' + c.charCodeAt(0).toString(16).padStart(4,'0'))
+    const data = rows.map(x => '[' + cfg.columns.map(k => quote(x[k])).join(', ') + ']').join(', ')
+    const bytes = encoder.encode('[' + quote(cfg.version) + ', ' + sample + ', false, [' + data + ']]')
+    let digest
+    try {
+      if (window.crypto?.subtle) digest = new Uint8Array(await window.crypto.subtle.digest('SHA-256', bytes))
+    } catch {
+      // Some restricted viewers expose SubtleCrypto but deny its use.
+    }
+    if (!digest) digest = checksum(bytes)
+    return Array.from(digest.slice(0,10), n => n.toString(16).padStart(2,'0')).join('')
+  }
+
+  // Quoted delimiters, escaped quotes, embedded newlines and CRLF are supported.
+  function* records(raw, delimiter) {
+    let line=1, start=1, fields=[], value='', quoted=false, closed=false
+    for (let i=0; i<raw.length; i++) {
+      const ch = raw[i]
+      if (quoted) {
+        if (ch === '"') {
+          if (raw[i+1] === '"') { value+='"'; i++ }
+          else { quoted=false; closed=true }
+        } else {
+          if (ch === '\n' || (ch === '\r' && raw[i+1] !== '\n')) line++
+          value+=ch
+        }
+      } else if (ch === delimiter) {
+        fields.push(value)
+        if (fields.length >= 4) throw Error('第 '+start+' 行超过 4 列，请为带分隔符的评论加英文双引号')
+        value=''; closed=false
+      } else if (ch === '\r' || ch === '\n') {
+        if (ch === '\r' && raw[i+1] === '\n') i++
+        if (value || closed || fields.length || line === 1) yield [start, fields.concat(value)]
+        line++; start=line; fields=[]; value=''; closed=false
+      } else if (closed) {
+        throw Error('第 '+line+' 行附近 CSV 解析失败，请检查引号')
+      } else if (!value && ch === '"') {
+        quoted=true
+      } else {
+        value+=ch
+      }
+      if (value.length > 131072) throw Error('第 '+line+' 行字段过长')
+    }
+    if (quoted) throw Error('第 '+line+' 行附近 CSV 解析失败，请检查引号')
+    if (value || closed || fields.length) yield [start, fields.concat(value)]
+  }
+
+  function parse(raw, format) {
+    if (typeof raw !== 'string' || encoder.encode(raw).length > 1500000)
+      throw Error('每批最多 1.5 MB，请拆分后导入')
+    if (!['csv','tsv'].includes(format)) throw Error('仅支持 CSV 或表格粘贴')
+    const input = records(raw.replace(/^\uFEFF+/u,''), format === 'csv' ? ',' : '\t')
+    const header = (input.next().value?.[1] || []).map(x => alias(cfg.headers,norm(x)))
+    if (new Set(header).size !== header.length) throw Error('第 1 行表头重复，请仅保留一列')
+    if (header.length !== 4 || !cfg.columns.every(x => header.includes(x)))
+      throw Error('第 1 行表头需要 id、lang、text、label 各一列')
+    const rows=[], seen=new Map()
+    for (const [line,fields] of input) {
+      const fail = msg => { throw Error('第 '+line+' 行 '+msg) }
+      if (fields.length !== 4) fail('需要 4 列，实际 '+fields.length+' 列')
+      if (rows.length >= cfg.maxRows) fail('超出上限，每批最多 '+cfg.maxRows+' 条记录')
+      const row = {}
+      header.forEach((key,i) => {
+        const v = trim(fields[i])
+        if (!v) fail(key+' 不能为空')
+        if (/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\ud800-\udfff\ufffd]/u.test(v))
+          fail(key+' 含异常字符，请检查 UTF-8 编码')
+        row[key] = v
+      })
+      if (length(row.id) > cfg.maxId || /[\r\n\t]/.test(row.id)) fail('id 须为单行且最多 '+cfg.maxId+' 个字符')
+      if (seen.has(row.id)) fail('id 与第 '+seen.get(row.id)+' 行重复')
+      seen.set(row.id,line)
+      if (length(row.text) > cfg.maxText) fail('text 超过 '+cfg.maxText+' 个字符')
+      row.lang = alias(cfg.langAliases, norm(row.lang))
+      row.label = alias(cfg.labelAliases, norm(row.label))
+      if (!cfg.languages.includes(row.lang)) fail('lang 需为 zh、en 或 es')
+      if (!cfg.labels.includes(row.label)) fail('label 需为 '+cfg.labels.join('、'))
+      rows.push(row)
+    }
+    if (!rows.length) throw Error('未找到评论，请在表头后添加数据')
+    return rows
+  }
+
+  function surface(source, match) {
+    if (!match) return null
+    const s = words(source), v = s.slice(match.index, match.index + match[0].length)
+    if (norm(v) === match[0]) return v
+    return s.split(' ').find(w => norm(w).includes(match[0])) || source
+  }
+
+  function route(rows, sample) {
+    const clusters=new Map()
+    const texts=rows.map(r=>norm(r.text))
+    rows.forEach((r,i) => {
+      const key=group(texts[i])
+      if (!clusters.has(key)) clusters.set(key,new Map())
+      const peers=clusters.get(key)
+      if (!peers.has(r.label)) peers.set(r.label,[])
+      peers.get(r.label).push(r.id)
+    })
+    return rows.map((row,i) => {
+      const text=texts[i], peers=clusters.get(group(text))
+      const related_ids=[]
+      let related_count=0
+      for (const [label,ids] of peers) {
+        if (label === row.label) continue
+        related_count+=ids.length
+        related_ids.push(...ids.slice(0,5-related_ids.length))
+      }
+      const evidence={}
+      for (const [label,re] of rules) {
+        const m=re.exec(text)
+        if (m) evidence[label]=surface(row.text,m)
+      }
+      const hits=Object.keys(evidence)
+      const negation=surface(row.text,negative.exec(text))
+      const suggestion=hits.length===1 && !negation ? hits[0] : null
+      let reason
+      if (related_count) reason='conflict'
+      else if (hits.length>1) reason='ambiguous'
+      else if (!hits.length) reason='unknown'
+      else if (negation) reason='negation'
+      else if (suggestion!==row.label) reason='mismatch'
+      else {
+        const bucket=checksum(encoder.encode(row.id)).reduce((n,b)=>(n*256+b)%100,0)
+        reason=bucket<sample?'audit':'pass'
+      }
+      let explanation=cfg.explanations[reason]
+      if (negation && (reason==='conflict' || reason==='ambiguous'))
+        explanation+=' 留意否定词，排除被否认的意图。'
+      return {...row,reason,evidence,suggestion,final:reason==='pass'?row.label:null,
+              version:cfg.version,negation,explanation,related_ids,related_count,
+              history:[],revision:0,reopened:false,escalated:false}
+    })
+  }
+
+  window.portableImport=async ({raw,sample=10,format='csv',name='本地导入'})=>{
+    if (typeof name!=='string' || !trim(name) || length(trim(name))>64)
+      throw Error('批次名需填写 1–64 个字符')
+    if (!Number.isInteger(sample) || sample<0 || sample>100)
+      throw Error('抽检比例需为 0–100 的整数')
+    const parsed=parse(raw,format)
+    const batch=await batchId(parsed,sample)
+    return {rows:route(parsed,sample),batch}
+  }
+})()
+</script>
+<script>/* Browser handoff, independent of network connectivity and third-party libraries.
+   Keep file names, fields and eligibility in sync with delivery.py. */
+;(function () {
+  'use strict'
+  const encoder = new TextEncoder()
+  const labels = new Map(Object.entries({
+    product: '商品属性', promo: '优惠', delivery: '物流', refund: '售后', other: '其他'
+  }))
+  const reasons = new Map(Object.entries({
+    conflict: '同文异标', ambiguous: '多意图', mismatch: '标签冲突', unknown: '无规则命中',
+    negation: '否定表达', audit: '一致抽检', pass: '规则通过'
+  }))
+  const languages = new Map([['zh','中文'], ['en','英语'], ['es','西班牙语']])
+
+  function groupKey(input) {
+    if (typeof window.portableGroupKey === 'function') return window.portableGroupKey(input)
+    const text = input.normalize('NFKC').toLowerCase().replace(/ß/g, 'ss')
+      .replace(/ς/g, 'σ').replace(/\s+/gu, ' ').trim()
+    return text.replace(/[ !?。…~]+$/u, '') || text
+  }
+
+  function classify(rows, conflicts) {
+    const ids = new Set(), groups = new Map()
+    const entries = rows.map((row, i) => {
+      const prefix = '第 ' + (i + 1) + ' 条记录'
+      if (!row || !['id','text','lang','label','reason'].every(k =>
+        typeof row[k] === 'string' && row[k].trim())) throw Error(prefix + '缺少必需字段')
+      if (ids.has(row.id)) throw Error(prefix + '的 ID 重复')
+      ids.add(row.id)
+      if (!labels.has(row.label) || (row.final != null && row.final !== '' && !labels.has(row.final)))
+        throw Error(prefix + '的标签无效')
+      const key = groupKey(row.text)
+      const handoff = row.escalated ? 'escalate' : row.reopened ? 'reopen' : 'review'
+      if (row.final && handoff === 'review') {
+        if (!groups.has(key)) groups.set(key, new Set())
+        groups.get(key).add(row.final)
+      }
+      return {key, row, handoff}
+    })
+    for (const id of conflicts) {
+      if (!ids.has(id)) throw Error('冲突记录已变化，请刷新批次')
+    }
+    for (const entry of entries) {
+      const {row, key} = entry
+      if (entry.handoff === 'review' && row.final &&
+          (conflicts.has(row.id) || groups.get(key).size > 1)) entry.handoff = 'reconcile'
+      entry.status = 'pending'
+      if (!row.final || entry.handoff !== 'review') continue
+      if (row.reviewed_at) entry.status = 'human'
+      else if (row.reason === 'pass' && row.label === row.final) entry.status = 'auto'
+    }
+    return entries
+  }
+
+  function csv(fields, rows) {
+    function quote(value) {
+      let text = value == null ? '' : String(value)
+      const clean = text.replace(/^[\s\p{Cf}\p{Cc}]+/u, '').normalize('NFKC')
+      if (/^[=+\-@]/.test(clean)) text = "'" + text
+      return '"' + text.replace(/"/g, '""') + '"'
+    }
+    const lines = [fields.map(quote).join(',')]
+    for (const row of rows) lines.push(fields.map(key => quote(row[key])).join(','))
+    return encoder.encode('\ufeff' + lines.join('\r\n') + '\r\n')
+  }
+
+  function jsonl(rows) {
+    return encoder.encode(rows.map(row => JSON.stringify(row) + '\n').join(''))
+  }
+
+  function counts(entries) {
+    const c = {total: entries.length, pending: 0, auto: 0, human: 0, changed: 0, complete: 0}
+    for (const {row, status} of entries) {
+      c[status]++
+      if (status === 'human' && row.label !== row.final) c.changed++
+    }
+    c.complete = c.human + c.auto
+    return c
+  }
+
+  function grouped(entries, key) {
+    const map = new Map()
+    for (const entry of entries) {
+      const value = entry.row[key]
+      if (!map.has(value)) map.set(value, [])
+      map.get(value).push(entry)
+    }
+    return Object.fromEntries(Array.from(map, ([k, values]) => [k, counts(values)]))
+  }
+
+  function esc(value) {
+    return String(value).replace(/[&<>"']/g, c => ({
+      '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+    })[c])
+  }
+
+  function table(headers, rows) {
+    if (!rows.length) return '<p>本批暂未记录人工改标。</p>'
+    return '<div><table><thead><tr>' + headers.map(h => '<th scope="col">' + esc(h) + '</th>').join('') +
+      '</tr></thead><tbody>' + rows.map(row => '<tr>' +
+        row.map(v => '<td>' + esc(v) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>'
+  }
+
+  function breakdown(groups, title, names) {
+    return table([title,'总量','待复核','自动通过','人工已审','人工改标','人工改标率'],
+      Object.entries(groups).sort((a,b) => b[1].pending - a[1].pending)
+        .map(([k,v]) => [names.get(k) || k, v.total, v.pending, v.auto, v.human, v.changed,
+          v.human ? (100 * v.changed / v.human).toFixed(1) + '%' : '—']))
+  }
+
+  function report(meta, entries) {
+    const c = meta.counts, h = meta.holds, changes = new Map()
+    for (const {row, status} of entries) {
+      if (status !== 'human' || row.label === row.final) continue
+      const fields = [labels.get(row.label), labels.get(row.final), String(row.category || '未填写')]
+      const key = JSON.stringify(fields)
+      if (!changes.has(key)) changes.set(key, [...fields, 0])
+      changes.get(key)[3]++
+    }
+    const status = h.reconcile ? '同文终标冲突待处理' : c.pending ? '部分完成' : '复核队列已清空'
+    const metrics = [
+      ['已完成 / 总量', c.complete + ' / ' + c.total],
+      ['暂缓交付', c.pending], ['自动通过', c.auto], ['人工改标 / 已审', c.changed + ' / ' + c.human]
+    ]
+    const advice = c.pending ?
+      '已排除冲突 ' + h.reconcile + ' 条、争议 ' + h.escalate + ' 条、重开 ' + h.reopen +
+      ' 条及常规待审 ' + h.review + ' 条。请核对 pending.csv，解决后再导出终版。' :
+      '请抽查自动通过项并确认规则版本和标签口径。'
+    const html = '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'">' +
+      '<meta name="viewport" content="width=device-width,initial-scale=1">' +
+      '<title>LabelLens · 批次质检报告</title><style>' +
+      'body{margin:auto;max-width:980px;padding:24px;font:15px/1.65 system-ui,sans-serif;color:#163349;overflow-wrap:anywhere}' +
+      'h1{border-bottom:3px solid #168678;padding-bottom:12px;font-size:26px}h2{font-size:19px}' +
+      'section{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px;margin-top:16px}' +
+      'article{background:#eaf6f4;border-radius:8px;padding:12px}b{display:block;font-size:24px;color:#03675a}' +
+      'div{overflow:auto}table{width:100%;border-collapse:collapse;min-width:550px}th{background:#f2f6f9}' +
+      'td,th{border-bottom:1px solid #dde6ec;padding:8px;text-align:right}td:first-child,th:first-child{text-align:left}' +
+      '@media print{body{padding:0;font-size:11px}tr{break-inside:avoid}div{overflow:visible}table{min-width:0}}' +
+      '</style></head><body><small>LabelLens / ' + (meta.mode === 'final' ? '终版交付' : '进度交接') + '</small>' +
+      '<h1>批次质检报告 · ' + status + '</h1><small>批次 ' + esc(meta.batch) + ' / ' +
+      esc(meta.versions.join('、')) + ' / ' + esc(meta.created_utc) + '</small><section>' +
+      metrics.map(([k,v]) => '<article>' + esc(k) + '<b>' + esc(v) + '</b></article>').join('') +
+      '</section><p>' + advice + '</p><h2>按语言分派</h2>' + breakdown(meta.languages, '语言', languages) +
+      '<h2>分流与复核</h2>' + breakdown(meta.reasons, '触发原因', reasons) +
+      '<p>人工改标率仅统计可交付的人工已审记录。抽检和选择性复核结果不足以推断全量准确率。</p>' +
+      '<h2>人工改标流向</h2>' + table(['原标签','终标','复核归因','件数'],
+        Array.from(changes.values()).sort((a,b) => b[3]-a[3])) +
+      '<h2>交付范围</h2><p>completed.jsonl 保留原文及终标，包含自动通过项。CSV 仅用于表格查看。' +
+      'audit.jsonl 含原文、操作人及备注，请限制访问。</p></body></html>'
+    return encoder.encode(html)
+  }
+
+  // Classic ZIP, STORED entries. CRCs and sizes are known before writing headers.
+  const crcTable = Uint32Array.from({length:256}, (_, value) => {
+    for (let i=0; i<8; i++) value = (value >>> 1) ^ ((value & 1) ? 0xedb88320 : 0)
+    return value >>> 0
+  })
+  function crc32(bytes) {
+    let crc = 0xffffffff
+    for (const byte of bytes) crc = (crc >>> 8) ^ crcTable[(crc ^ byte) & 255]
+    return (crc ^ 0xffffffff) >>> 0
+  }
+
+  function zip(files, now) {
+    const parts = [], directory = []
+    const date = ((now.getFullYear()-1980) << 9) | ((now.getMonth()+1) << 5) | now.getDate()
+    const time = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1)
+    let offset = 0, directorySize = 0
+    for (const [name, bytes] of Object.entries(files)) {
+      const path = encoder.encode(name)
+      const local = new DataView(new ArrayBuffer(30))
+      local.setUint32(0, 0x04034b50, true)
+      local.setUint16(4, 20, true)
+      local.setUint16(6, 0x800, true) // UTF-8 file name
+      local.setUint16(10, time, true)
+      local.setUint16(12, date, true)
+      local.setUint32(14, crc32(bytes), true)
+      local.setUint32(18, bytes.length, true)
+      local.setUint32(22, bytes.length, true)
+      local.setUint16(26, path.length, true)
+      parts.push(local, path, bytes)
+      const central = new DataView(new ArrayBuffer(46))
+      central.setUint32(0, 0x02014b50, true)
+      central.setUint16(4, 20, true)
+      new Uint8Array(central.buffer,6,26).set(new Uint8Array(local.buffer,4,26))
+      central.setUint32(42, offset, true)
+      directory.push(central, path)
+      directorySize += central.byteLength + path.length
+      offset += local.byteLength + path.length + bytes.length
+      if (offset + directorySize > 0xffffffff) throw Error('导出数据过大，请拆分批次')
+    }
+    const end = new DataView(new ArrayBuffer(22))
+    end.setUint32(0, 0x06054b50, true)
+    end.setUint16(8, directory.length / 2, true)
+    end.setUint16(10, directory.length / 2, true)
+    end.setUint32(12, directorySize, true)
+    end.setUint32(16, offset, true)
+    return new Blob([...parts, ...directory, end], {type:'application/zip'})
+  }
+
+  async function digests(files) {
+    const subtle = globalThis.crypto?.subtle
+    if (!subtle) return null
+    const pairs = await Promise.all(Object.entries(files).map(async ([name, bytes]) => {
+      const hash = await subtle.digest('SHA-256', bytes)
+      return [name, Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2,'0')).join('')]
+    }))
+    return Object.fromEntries(pairs)
+  }
+
+  window.portableExport = async function portableExport(state, mode) {
+    if (mode !== 'progress' && mode !== 'final') throw Error('请指定导出用途')
+    if (typeof state?.batch !== 'string' || !state.batch.trim()) throw Error('缺少批次 ID')
+    const rows = state.rows
+    if (!Array.isArray(rows) || !rows.length) throw Error('空批次无法交付')
+    if (rows.length > 2000) throw Error('请拆分为每批最多 2000 条')
+    const entries = classify(rows, new Set(state.conflicts || []))
+    const holds = {reconcile:0, escalate:0, reopen:0, review:0}
+    const pending = [], completed = []
+    for (const {row, status, handoff} of entries) {
+      if (status === 'pending') {
+        holds[handoff]++
+        pending.push({...row, handoff, stamp:row.stamp || row.reviewed_at || ''})
+      } else {
+        completed.push({id:row.id, lang:row.lang, text:row.text, label:row.final})
+      }
+    }
+    if (mode === 'final' && pending.length)
+      throw Error('仍有待处理样本或同文终标冲突，只能导出交接包')
+    const now = new Date()
+    const meta = {
+      schema:'labellens-delivery/2', batch:state.batch, created_utc:now.toISOString(), mode,
+      versions:Array.from(new Set(rows.map(r => String(r.version || '未记录')))).sort(),
+      counts:counts(entries), languages:grouped(entries,'lang'), reasons:grouped(entries,'reason'), holds
+    }
+    const fields = ['id','lang','text','label']
+    // Capture the entire snapshot before the first await; edits during hashing cannot mix versions.
+    const files = {
+      'completed.jsonl':jsonl(completed),
+      'completed.csv':csv(fields, completed),
+      'pending.csv':csv([...fields,'reason','suggestion','reopened','version','handoff',
+                         'escalated','reviewer','category','stamp'], pending),
+      'audit.jsonl':jsonl(rows),
+      'report.html':report(meta,entries)
+    }
+    meta.sha256 = await digests(files)
+    if (!meta.sha256) meta.integrity_note = '当前浏览器上下文不支持 Web Crypto，仅 ZIP CRC32 可用。'
+    files['manifest.json'] = encoder.encode(JSON.stringify(meta,null,2))
+    return zip(files,now)
+  }
+})();
+</script>
+<script>// Keep temporary work scoped to this document and this browser tab.
+;(() => {
+  'use strict'
+  const key='labellens:2.1:'+location.pathname
+  const batches=new Map()
+  let demo, cached=false
+  function snapshot(id){
+    const entry=batches.get(id)
+    if(!entry)throw Error('找不到该批次，请重新选择。')
+    const groups=new Map(), keys=new Map()
+    for(const row of entry.rows){
+      if(!row.final)continue
+      const k=window.portableGroupKey(row.text)
+      if(!groups.has(k))groups.set(k,new Set())
+      groups.get(k).add(row.final)
+      keys.set(row.id,k)
+    }
+    const conflicts=Array.from(keys).filter(([,k])=>groups.get(k).size>1).map(([id])=>id)
+    return {batch:id,rows:entry.rows,demo,conflicts,model:false,
+      batches:Array.from(batches.values(),b=>b.meta).reverse()}
+  }
+  function save(id){
+    try{
+      sessionStorage.setItem(key,JSON.stringify({active:id,entries:[...batches.values()]}))
+      cached=true
+    }catch{
+      // Do not silently reload a stale revision after the tab quota is exceeded.
+      cached=false
+      try{sessionStorage.removeItem(key)}catch{}
+    }
+    return cached
+  }
+  function init(seed){
+    demo=seed.demo
+    let active=demo
+    try{
+      const saved=JSON.parse(sessionStorage.getItem(key))
+      if(saved){
+        for(const entry of saved.entries){
+          if(!/^[0-9a-f]{20}$/.test(entry.meta.id)||!entry.rows.length||
+             entry.rows[0].version!==seed.rows[0].version)throw Error()
+          batches.set(entry.meta.id,entry)
+        }
+        active=saved.active
+        if(!batches.has(demo)||!batches.has(active))throw Error()
+      }
+    }catch{
+      batches.clear()
+      active=demo
+    }
+    if(!batches.has(demo))batches.set(demo,{meta:seed.batches[0],rows:seed.rows})
+    return snapshot(active)
+  }
+  function insert(data){
+    const {batch,rows,name,sample}=data
+    if(!batches.has(batch)){
+      batches.set(batch,{rows,meta:{id:batch,name,sample,created:new Date().toISOString()}})
+    }
+    return snapshot(batch)
+  }
+  async function request(path,p,state){
+    if(path==='state')return snapshot(p.batch)
+    if(path==='export')return window.portableExport(state,p.mode)
+    if(path==='preview'||path==='import'){
+      const {batch,rows}=await window.portableImport(p)
+      if(path==='preview')return {count:rows.length,pending:rows.filter(r=>!r.final).length,
+        first:rows.slice(0,3),exists:batches.has(batch)}
+      return insert({batch,rows,name:p.name,sample:p.sample})
+    }
+    throw Error('当前操作需要启动本机服务。')
+  }
+  window.portableStore={init,save,request,snapshot,insert,has:id=>batches.has(id)}
+})()
+</script>
+<script>// Portable progress is a validated replay log, not an identity or origin guarantee.
+// Recompute all rule decisions from the original input. Never trust saved HTML,
+// model text, auto-pass flags or user-supplied explanations.
+;(() => {
+  'use strict'
+  const cfg = JSON.parse(document.getElementById('portable-rules').textContent)
+  const schema = 'labellens-progress/1'
+  const maxBytes = 16000000
+  const categories = ['确认原标','标签误选','语义歧义','规则缺口','上下文不足','其他']
+  const fields = ['id','lang','text','label','events','revision','final','reopened','escalated']
+  const eventFields = ['label','action','note','category','reviewer','stamp']
+  const now = () => new Date().toISOString().slice(0,19).replace('T',' ')
+  const size = s => new TextEncoder().encode(s).byteLength
+  function requireValue(ok,message) {
+    if (!ok) throw Error(message)
+  }
+  function shape(obj, keys, title) {
+    requireValue(obj && typeof obj === 'object' && !Array.isArray(obj)
+      && Object.keys(obj).length===keys.length
+      && keys.every(k=>Object.prototype.hasOwnProperty.call(obj,k)), title+'字段不完整或含未知字段。')
+  }
+  function field(value,limit,title,multiline=false) {
+    requireValue(typeof value==='string' && value.length<=limit*2 &&
+      Array.from(value).length<=limit && value.trim() && value===value.trim() &&
+      !/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\ud800-\udfff]/u.test(value) &&
+      (multiline || !/[\r\n\t]/.test(value)), title+'需为 1–'+limit+' 个有效字符。')
+  }
+  function checkTime(stamp, previous) {
+    requireValue(typeof stamp==='string' && /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(stamp),
+      '记录时间应为 UTC 年月日和时分秒。')
+    const iso=stamp.replace(' ','T')+'.000Z'
+    const t=Date.parse(iso)
+    requireValue(Number.isFinite(t) && new Date(t).toISOString()===iso &&
+      t<=Date.now()+300000 && (!previous || stamp>=previous),'记录时间无效或先后顺序不一致。')
+  }
+  function current(row) {
+    return {label:row.final,action:row.action,note:row.note,category:row.category,
+      reviewer:row.reviewer,stamp:row.stamp}
+  }
+
+  // Only this routine may turn an event into a new task state.
+  function apply(row,event) {
+    shape(event,eventFields,'处理记录')
+    const {label,action,note,category,reviewer,stamp}=event
+    field(note,300,'处理依据',true)
+    field(reviewer,40,'复核人')
+    checkTime(stamp,row.stamp)
+    if(action==='review'){
+      requireValue(!(row.reason==='pass' && row.revision===0),'请先重开自动通过的记录。')
+      requireValue(cfg.labels.includes(label),'最终标签无效。')
+      requireValue(categories.includes(category) &&
+        (category!=='确认原标'||label===row.label),'终标与复核归因不一致。')
+    }else if(action==='reopen'){
+      requireValue(row.final && label===null,'只能重开已完成的记录，重开时不保留终标。')
+      requireValue(category==='重新核查' || (category==='扩大复核' &&
+        row.reason==='pass' && row.revision===0),'重开原因或扩检范围无效。')
+    }else if(action==='escalate'){
+      requireValue(!row.final && !row.escalated && label===null && category==='争议升级',
+        '只能将待复核记录升级为争议。')
+    }else throw Error('处理操作无效。')
+    if(row.action) row.history.push(current(row))
+    Object.assign(row,{revision:row.revision+1,action,note,category,reviewer,stamp,final:label,
+      reviewed_at:action==='review'?stamp:null,reopened:action==='reopen',escalated:action==='escalate'})
+    return row
+  }
+
+  window.portableUpdate=(row,p)=>{
+    if(p.revision!==undefined) requireValue(p.revision===row.revision,'记录已变更，请刷新后重试。')
+    const {action,reviewer,note}=p
+    const category=action==='review'?p.category:action==='escalate'?'争议升级':
+      p.category==='扩大复核'?'扩大复核':'重新核查'
+    return apply(row,{action,reviewer,note,category,label:action==='review'?p.label:null,stamp:now()})
+  }
+
+  function checkHeader(file) {
+    shape(file,['schema','version','batch','name','sample','rows'],'进度文件')
+    requireValue(file.schema===schema,'请选择由独立版下载的进度文件。')
+    requireValue(file.version===cfg.version,'规则版本不一致，请使用保存进度时的版本恢复。')
+    requireValue(typeof file.batch==='string' && /^[a-f0-9]{20}$/.test(file.batch),'批次编号无效。')
+    field(file.name,64,'批次名称')
+    requireValue(Number.isInteger(file.sample) && file.sample>=0 && file.sample<=100,'抽检比例无效。')
+    requireValue(Array.isArray(file.rows) && file.rows.length>0 &&
+      file.rows.length<=cfg.maxRows,'进度文件的记录数量无效。')
+  }
+
+  function replay(saved,row) {
+    requireValue(saved.revision===saved.events.length,'记录版本和操作次数不一致。')
+    for(const event of saved.events)apply(row,event)
+    requireValue(saved.final===row.final && saved.reopened===row.reopened &&
+      saved.escalated===row.escalated,'保存的状态与处理记录不一致。')
+  }
+
+  window.portableBackup=state=>{
+    requireValue(state.batch!==state.demo,'演练批次不保存进度，请先导入自己的批次。')
+    const meta=state.batches.find(x=>x.id===state.batch)
+    requireValue(meta,'找不到要保存的批次。')
+    const file={schema,version:cfg.version,batch:state.batch,name:meta.name,sample:meta.sample,
+      rows:state.rows.map(r=>{
+        requireValue(r.version===cfg.version,'批次中的规则版本不一致。')
+        const {id,lang,text,label,revision,final,reopened,escalated}=r
+        const events=r.action?r.history.concat(current(r)):r.history.slice()
+        const saved={id,lang,text,label,events,revision,final,reopened,escalated}
+        replay(saved,{reason:r.reason,label,revision:0,final:r.reason==='pass'?label:null,
+          reopened:false,escalated:false,history:[]})
+        return saved
+      })}
+    checkHeader(file)
+    const blob=new Blob([JSON.stringify(file)],{type:'application/json;charset=utf-8'})
+    requireValue(blob.size<=maxBytes,'当前记录超过 16 MB，请改用本机服务。')
+    return blob
+  }
+
+  function serialize(rows,sep) {
+    const cell=s=>s.includes(sep)||/[\r\n]/.test(s)||s.startsWith('"')
+      ? '"'+s.replaceAll('"','""')+'"' : s
+    // Use the shortest valid input label near the upload limit.
+    const aliases=Object.entries(cfg.labelAliases)
+    const shortest=new Map(cfg.labels.map(label=>{
+      const alt=aliases.find(pair=>pair[1]===label)?.[0]
+      return [label,alt && size(alt)<size(label)?alt:label]
+    }))
+    const lines=[cfg.columns.join(sep)]
+    for(const r of rows){
+      lines.push([r.id,r.lang,r.text,shortest.get(r.label)].map(cell).join(sep))
+    }
+    return lines.join('\n')
+  }
+
+  window.portableRestore=async rawString=>{
+    requireValue(typeof rawString==='string' && rawString.length<=maxBytes &&
+      size(rawString)<=maxBytes,'请选择不超过 16 MB 的 JSON 进度文件。')
+    let file
+    try{file=JSON.parse(rawString.replace(/^\uFEFF/,''))}
+    catch{throw Error('无法读取进度文件，请选择完整的 UTF-8 JSON 文件。')}
+    checkHeader(file)
+    const {name,sample}=file
+    for(const r of file.rows){
+      shape(r,fields,'样本')
+      requireValue(typeof r.id==='string' && typeof r.text==='string' &&
+        cfg.languages.includes(r.lang) && cfg.labels.includes(r.label) &&
+        Array.isArray(r.events),'样本原字段或操作列表无效。')
+    }
+    let raw=serialize(file.rows,','), format='csv'
+    if(size(raw)>1500000){raw=serialize(file.rows,'\t');format='tsv'}
+    const {rows,batch}=await window.portableImport({raw,format,name,sample})
+    requireValue(file.batch===batch && rows.length===file.rows.length,
+      '批次校验失败，请检查原始评论、编号和抽检比例是否被改动。')
+    rows.forEach((row,index)=>{
+      const saved=file.rows[index]
+      requireValue(cfg.columns.every(k=>saved[k]===row[k]),'样本原字段与规范化输入不符。')
+      try{replay(saved,row)}
+      catch(err){throw Error('第 '+(index+1)+' 条记录无法恢复。'+err.message)}
+    })
+    return {batch,rows,name,sample}
+  }
+})()
+</script>
+<script>'use strict'
+const $=id=>document.getElementById(id)
+$('app-root').append($('app-template').content.cloneNode(true))
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const labels={product:'商品属性',promo:'优惠',delivery:'物流',refund:'售后',other:'其他'}
+const guide={product:'询问尺码、颜色、材质和规格。若已经提出退换，优先判断售后。',promo:'关注领券、折扣或活动资格。区分优惠条件与实际配送进度。',delivery:'关注发货、到货、查件或运费。用户要求退款时按售后判断。',refund:'要求退款、退货或换货，包含查询退款进度。排除被用户否认的请求。',other:'明确的非购物诉求，例如直播卡顿。含义不清楚时请升级争议。'}
+const reasons={mismatch:'标签冲突',conflict:'同文异标',ambiguous:'多意图',negation:'否定表达',unknown:'无命中',audit:'一致抽检',pass:'自动通过'}
+const langs={zh:'中文',en:'英语',es:'西语'}
+let offline=true
+const seed=()=>JSON.parse($('seed').textContent)
+const storage={read(k){try{return localStorage.getItem('ll2-'+k)}catch{return null}},write(k,v){try{localStorage.setItem('ll2-'+k,v);return true}catch{return false}}}
+let state,tab='pending',page=0,selected,planned=null,pick='',busy=false,timer,view='work'
+let user=storage.read('reviewer')||'本地复核员'
+const take=6
+const drafts=new Map()
+const draftKey=r=>JSON.stringify([state.batch,r.id,r.revision])
+const isPending=r=>!r.final&&!r.escalated
+const human=r=>!!r.final&&!!r.reviewed_at
+const changed=r=>human(r)&&r.label!==r.final
+const pct=(v,n)=>n?(100*v/n).toFixed(1)+'%':'—'
+const tag=(str,cls='')=>'<span class="tag '+cls+'">'+esc(str)+'</span>'
+const options=obj=>Object.entries(obj).map(([v,t])=>'<option value="'+esc(v)+'">'+esc(t)+'</option>').join('')
+const pill=r=>r.escalated?tag('争议','violet'):r.reopened?tag('重新核查','hot'):state.conflicts.includes(r.id)?tag('终标冲突','hot'):human(r)?tag(changed(r)?'人工改标':'人工确认'):tag(reasons[r.reason],r.final?'':r.reason==='audit'?'grey':'hot')
+function toast(text,fail=false){
+ clearTimeout(timer);$('toast').textContent=text;$('toast').className=fail?'fail':'';$('toast').hidden=false
+ timer=setTimeout(()=>$('toast').hidden=true,fail?6500:2600)
+}
+function modal(title,content){
+ $('title').textContent=title;$('body').innerHTML=content;$('error').textContent=''
+ if(!$('modal').open)$('modal').showModal()
+}
+function error(e){
+ if($('modal').open)$('error').textContent=e.message
+ else toast(e.message,true)
+}
+async function request(path,payload={}){
+ if(offline)return window.portableStore.request(path,payload,state)
+ let res
+ try{res=await timedFetch('/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)},path==='suggest'?70000:25000)}
+ catch{throw Error('未收到服务响应。请确认 start.cmd 窗口仍在运行，刷新核对进度后再提交。')}
+ if(path==='export'&&res.ok)return res.blob()
+ const data=await res.json()
+ if(!res.ok)throw Error(data.error||'请求失败，请重新加载工作台')
+ return data
+}
+async function timedFetch(url,options,ms){
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),ms)
+ try{return await fetch(url,{...options,signal:controller.signal,cache:'no-store',redirect:'error'})}
+ finally{clearTimeout(timeout)}
+}
+function download(blob,name){
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove()
+ setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+}
+function setPage(key){
+ view=key
+ document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!==key)
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('current',b.dataset.page===key))
+ if(key==='insight')insights()
+}
+function clear(t='pending'){
+ tab=t;page=0;selected=null;planned=null
+ $('search').value=$('lang').value=$('reason').value=''
+}
+function scoped(t){
+ if(t==='inconsistent'){
+  const ids=new Set(state.conflicts)
+  return state.rows.filter(r=>ids.has(r.id))
+ }
+ const match= {pending:isPending,escalated:r=>r.escalated,done:r=>r.final,all:()=>true}
+ return state.rows.filter(match[t])
+}
+function queue(){
+ const q=$('search').value.trim().toLowerCase(),l=$('lang').value,f=$('reason').value
+ return scoped(tab).filter(r=>(!planned||planned.has(r.id))&&(!f||f===r.reason)&&(!l||r.lang===l)&&(!q||(r.id+' '+r.text).toLowerCase().includes(q)))
+}
+function goTo(id){
+ clear('all');selected=id;page=Math.max(0,Math.floor(state.rows.findIndex(r=>r.id===id)/take))
+ setPage('work');draw()
+ $('detail').scrollIntoView({block:'nearest'})
+}
+function openQueue(key){
+ clear(key)
+ setPage('work');draw()
+ $('work').scrollIntoView({block:'start'})
+}
+function blockers(){
+ const p=scoped('pending').length,e=scoped('escalated').length,c=state.conflicts.length
+ const controls=[
+  p?'<button data-queue="pending">去复核 '+p+' 条 ↗</button>':'',
+  e?'<button data-queue="escalated">处理争议 '+e+' 条 ↗</button>':'',
+  c?'<button data-queue="inconsistent">核对终标冲突 '+c+' 条 ↗</button>':''
+ ].join('')
+ return controls?'<div class="holdActions flex">'+controls+'</div>':''
+}
+function metrics(){
+ const n=state.rows.length,done=scoped('done').length,h=state.rows.filter(human).length,auto=done-h
+ const m=[['批次总量',n,new Set(state.rows.map(r=>r.lang)).size+' 种语言'],['待复核',scoped('pending').length,'争议 '+scoped('escalated').length+' 条'],['人工已审',h,'已改标 '+state.rows.filter(changed).length+' 条'],['完成进度',pct(done,n),'自动通过 '+auto+' 条']]
+ $('metrics').innerHTML=m.map(([k,x,t],i)=>'<div class="metric"><p>'+k+'</p><div class="flex"><strong>'+x+'</strong><small>'+t+'</small></div>'+(i===3?bar(done,n):'')+'</div>').join('')
+}
+function bar(v,n){return '<span class="bar"><span style="width:'+(n?v*100/n:0)+'%"></span></span>'}
+function paint(){
+ $('identity').textContent=user
+ $('status').textContent=offline?'● 独立版':'● 本机服务'
+ $('batches').replaceChildren(...state.batches.map(b=>new Option((b.name||'旧版批次')+(b.id===state.demo?'':' · '+b.id.slice(0,6)),b.id,false,state.batch===b.id)))
+ const meta=state.batches.find(b=>b.id===state.batch)
+ $('meta').textContent=(state.batch===state.demo?'合成数据  ·  ':'')+state.rows[0].version+'  ·  一致样本抽检 '+(meta.sample??10)+'%'
+ metrics();draw()
+ if(view==='insight')insights()
+}
+function draw(){
+ const rows=queue(),pages=Math.max(1,Math.ceil(rows.length/take))
+ page=Math.max(0,Math.min(page,pages-1))
+ const section=rows.slice(page*take,page*take+take)
+ const row=section.find(x=>x.id===selected)||section[0];selected=row?.id
+ $('count').textContent='· '+rows.length+' 条'
+ const tabs={pending:'待复核',escalated:'争议',done:'已完成',all:'全部'}
+ if(state.conflicts.length||tab==='inconsistent')tabs.inconsistent='终标冲突'
+ $('tabs').innerHTML=Object.entries(tabs).map(([k,t])=>'<button data-tab="'+k+'" class="'+(tab===k?'current':'')+'">'+t+' '+scoped(k).length+'</button>').join('')
+ $('chosen').hidden=!planned
+ if(planned)$('chosen').innerHTML='优先队列 · 剩余 '+rows.length+' 条 <button id="clearPlan">退出排程</button>'
+ $('list').replaceChildren()
+ for(const x of section){
+  const b=document.createElement('button')
+  b.className='task'+(x===row?' selected':'')
+  b.innerHTML='<span class="flex"><small class="sp">'+esc(x.id)+'　'+langs[x.lang]+'　/　'+labels[x.label]+'</small>'+pill(x)+'</span><span class="line">'+esc(x.text)+'</span>'
+  b.onclick=()=>{selected=x.id;$('list').querySelectorAll('button').forEach(el=>el.classList.toggle('selected',el===b));detail(x);if(innerWidth<=840)$('detail').scrollIntoView({block:'start'})}
+  $('list').append(b)
+ }
+ $('pages').textContent='第 '+(page+1)+' / '+pages+' 页'
+ $('prev').disabled=page===0;$('next').disabled=page>=pages-1
+ if(!row){
+  const filtered=!!(planned||$('lang').value||$('reason').value||$('search').value.trim())
+  const holds=blockers()
+  const title=filtered?'当前筛选下没有样本':holds?'当前队列已处理完':'该批次已满足交付条件'
+  $('list').innerHTML='<div class="empty">当前条件下没有样本</div>'
+  $('detail').innerHTML='<div class="empty"><h2>'+title+'</h2><p>'+(holds?'本批仍有以下事项需要处理。':'全批均已完成，可核对交付文件。')+'</p>'+holds+
+   '<button id="showAll">查看全部</button> <button data-page="insight">质量分析</button> '+(holds?'':'<button id="finish" class="primary">导出与交接</button>')+'</div>'
+  if($('finish'))$('finish').onclick=exportsPanel
+  $('showAll').onclick=()=>{clear('all');draw()};return
+ }
+ detail(row)
+}
+function quote(r){
+ const words=[r.negation,...Object.values(r.evidence)].filter(Boolean)
+ const ranges=words.map(w=>[r.text.indexOf(w),w]).filter(([pos])=>pos>=0).sort((a,b)=>a[0]-b[0])
+ let i=0,out=''
+ for(const [p,w] of ranges){if(p<i)continue;out+=esc(r.text.slice(i,p))+'<mark>'+esc(w)+'</mark>';i=p+w.length}
+ return out+esc(r.text.slice(i))
+}
+function history(r){
+ const entries=r.history.concat(r.action?[r]:[])
+ return !entries.length?'':'<details '+(r.escalated||r.final?'open':'')+'><summary>处理记录 · '+entries.length+' 次</summary>'+entries.slice().reverse().map(h=>'<div class="info"><strong>'+esc(labels[h.final||h.label]&&h.action==='review'?labels[h.final||h.label]:h.action==='escalate'?'争议升级':'重新核查')+'</strong>　'+esc(h.category)+' · '+esc(h.reviewer)+'<p>'+esc(h.note)+'</p><small>'+esc(h.stamp||h.reviewed_at)+' UTC</small></div>').join('')+'</details>'
+}
+function detail(r){
+ const d=$('detail'),auto=r.final&&!human(r)
+ const peers=(r.related_ids||[]).map(id=>state.rows.find(x=>x.id===id)).filter(Boolean)
+ const linked=peers.map((x,i)=>'<button data-peer="'+i+'">'+esc(x.id)+' · '+labels[x.final||x.label]+(x.final?'（终标）':'（原标）')+'</button>').join('')
+ const reason=r.reopened?'已重新进入复核，核对历史记录后提交。':r.escalated?'争议待裁决，请在补齐依据后决定。':r.explanation||'核对原始评论与标签含义。'
+ d.innerHTML='<div class="flex"><h2 class="sp">复核详情　<small>'+esc(r.id)+' · '+langs[r.lang]+'</small></h2>'+pill(r)+'<button class="plain" data-page="sop">标签指南 ↗</button></div>'+
+ '<blockquote>'+quote(r)+'</blockquote><div class="evidence"><span>原标签<b>'+labels[r.label]+'</b></span><span>规则建议<b>'+(labels[r.suggestion]||'人工判断')+'</b></span>'+(r.final?'<span>当前终标<b>'+labels[r.final]+'</b></span>':'')+'</div>'+
+ '<div class="info">'+esc(reason)+(linked?'<div>关联评论 '+linked+'</div>':'')+'</div>'+
+ (state.conflicts.includes(r.id)?'<p class="notice">同文终标不一致，需重新核查后交付。</p>':'')+
+ history(r)+
+ (!auto?'<h3>'+(r.final?'更正终标':r.escalated?'争议裁决':'确认最终标签')+'</h3><div class="labels">'+Object.entries(labels).map(([v,t])=>'<button data-label="'+v+'" aria-pressed="false">'+t+'</button>').join('')+'</div><p id="help" class="hint">按用户当前的主要请求判断。证据不足时保留争议。</p>':'')+
+ '<div class="flex actions">'+(!auto?'<label for="category">归因</label><select id="category"><option value="">选择原因</option>'+['确认原标','标签误选','语义歧义','规则缺口','上下文不足','其他'].map(x=>'<option>'+x+'</option>').join('')+'</select>':'')+'<span class="sp"></span>'+(state.model&&!r.final?'<button class="accent" id="ask">本地模型第二意见</button>':'')+'</div><div id="answer"></div>'+
+ '<textarea maxlength="300" rows="2" id="note" aria-label="判断依据" placeholder="'+(auto?'重开原因，例如：抽查发现原文中有否定语义':'填写依据或争议点，引用评论里的具体诉求')+'"></textarea>'+
+ '<div role="alert" id="formError" hidden></div>'+
+ '<div class="flex"><small class="sp">复核人 · '+esc(user)+'</small>'+(r.final?'<button id="reopen">重开复核</button>':!r.escalated?'<button id="escalate">升级争议</button>':'')+(!auto?'<button class="primary" id="save">'+(r.final?'保存更正':r.escalated?'提交裁决':'提交并继续 →')+'</button>':'')+'</div>'
+ d.querySelectorAll('[data-peer]').forEach(b=>b.onclick=()=>goTo(peers[b.dataset.peer].id))
+ pick=''
+ const key=draftKey(r)
+ function remember(){
+  $('formError').hidden=true
+  drafts.set(key,{note:$('note').value,pick,category:$('category')?.value})
+ }
+ $('note').oninput=remember
+ $('note').onkeydown=e=>{
+  if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&!e.isComposing&&$('save')){
+   e.preventDefault();$('save').click()
+  }
+ }
+ if($('category'))$('category').onchange=remember
+ d.querySelectorAll('[data-label]').forEach(b=>b.onclick=()=>{
+  pick=b.dataset.label
+  d.querySelectorAll('[data-label]').forEach(el=>{el.classList.toggle('selected',b===el);el.setAttribute('aria-pressed',String(b===el))})
+  $('help').textContent=guide[pick]
+  if(pick===r.label)$('category').value='确认原标'
+  else if(['','确认原标'].includes($('category').value))$('category').value='标签误选'
+  remember()
+ })
+ const previous=drafts.get(key)
+ if(previous){
+  $('note').value=previous.note
+  if(previous.pick)d.querySelector('[data-label="'+previous.pick+'"]')?.click()
+  if($('category'))$('category').value=previous.category||''
+  drafts.set(key,previous)
+ }
+ for(const [id,action] of Object.entries({save:'review',reopen:'reopen',escalate:'escalate'})){
+  if($(id))$(id).onclick=()=>commit(r,action)
+ }
+ if($('ask'))$('ask').onclick=async()=>{
+  const a=$('answer');a.textContent='正在查询本地模型…';$('ask').disabled=true
+  try{
+   const v=await request('suggest',{batch:state.batch,id:r.id})
+   a.textContent=v.model+' · '+(labels[v.label]||'无法判断')+' · 引文「'+v.evidence+'」 · 指南调用 '+v.trace.length+' 次。仅供参考。'
+  }catch(e){a.textContent=e.message}finally{if(a.isConnected)$('ask').disabled=false}
+ }
+}
+function offlineUpdate(r,p){
+ window.portableUpdate(r,{...p,reviewer:user})
+}
+function invalidReview(text,target){
+ $('formError').hidden=false;$('formError').textContent=text
+ target?.focus()
+}
+async function commit(row,action){
+ if(busy)return
+ const note=$('note').value.trim(),category=$('category')?.value
+ if(action==='review'&&!pick)return invalidReview('请先选择最终标签。',document.querySelector('[data-label]'))
+ if(action==='review'&&!category)return invalidReview('请选择归因。',$('category'))
+ if(action==='review'&&category==='确认原标'&&pick!==row.label)return invalidReview('改标时请选择与变更相符的原因。',$('category'))
+ if(!note)return invalidReview('请填写处理依据或争议点。',$('note'))
+ const p={batch:state.batch,id:row.id,revision:row.revision,reviewer:user,label:pick,category,note,action}
+ const key=draftKey(row)
+ busy=true
+ try{
+  if(offline){offlineUpdate(row,p);syncLocal()}
+  else state=await request('review',p)
+  drafts.delete(key)
+  planned?.delete(row.id)
+  paint()
+  $('list').querySelector('.selected')?.scrollIntoView({block:'nearest'})
+  toast(({review:'决定已记录',escalate:'已登记，前往争议队列裁决',reopen:'已移回待复核队列'})[action])
+ }catch(e){error(e)}finally{busy=false}
+}
+function insights(){
+ const rows=state.rows,n=rows.length,h=rows.filter(human),changes=rows.filter(changed)
+ const pairs=new Map()
+ for(const x of changes){
+  const key=labels[x.label]+' → '+labels[x.final]+' · '+(x.category||'旧版')
+  pairs.set(key,(pairs.get(key)||0)+1)
+ }
+ const breakdown=Object.entries(reasons).map(([k,t])=>[k,t,rows.filter(x=>x.reason===k).length]).filter(x=>x[2]).sort((a,b)=>b[2]-a[2])
+ const ready=n===scoped('done').length&&!state.conflicts.length
+ $('insight').innerHTML='<article class="panel"><div class="flex"><h2 class="sp">'+(ready?'已满足终版导出条件':'交付检查')+'</h2><button data-page="work">回到队列</button></div><p>待复核 '+scoped('pending').length+' 条　·　争议 '+scoped('escalated').length+' 条　·　同文终标冲突 '+state.conflicts.length+' 条</p><div id="conflicts"></div></article>'+
+ '<div class="two"><article class="panel"><h2>规则分流</h2><p>点击原因查看对应样本，包含已完成项。</p>'+breakdown.map(([k,t,c])=>'<div class="statline"><button data-filter="'+k+'">'+t+' ↗</button>'+bar(c,n)+'<b>'+c+' 条</b></div>').join('')+'</article>'+
+ '<article class="panel"><h2>人工纠错分析</h2><p>人工改标率 '+pct(changes.length,h.length)+' · 已人工复核 '+h.length+' 条</p>'+
+ ([...pairs].sort((a,b)=>b[1]-a[1]).map(([k,c])=>'<div class="info flex"><span class="sp">'+esc(k)+'</span><b>'+c+' 条</b></div>').join('')||'<div class="info">暂无人工改标。完成复核后，这里会显示原标到终标的变化及常见原因。</div>')+
+ '<p>仅反映人工队列，不能据此推断全量准确率。</p></article></div>'+
+ '<article class="panel"><h2>语言切片</h2><div class="scroll"><table><thead><tr><th>语言</th><th>总量</th><th>待复核</th><th>争议</th><th>自动通过</th><th>人工复核</th><th>改标率</th></tr></thead><tbody>'+
+ Object.entries(langs).map(([k,t])=>{
+  const s=rows.filter(x=>x.lang===k),reviewed=s.filter(human).length
+  return '<tr>'+[t,s.length,s.filter(isPending).length,s.filter(x=>x.escalated).length,s.filter(x=>x.final&&!human(x)).length,reviewed,pct(s.filter(changed).length,reviewed)].map(y=>'<td>'+y+'</td>').join('')+'</tr>'
+ }).join('')+'</tbody></table></div></article>'
+ $('insight').insertAdjacentHTML('beforeend','<article class="panel audit"><h2>一致抽检与扩检</h2><p>只统计最初规则与原标一致、被抽中且已人工裁决的记录。发现错标时，可按语言扩大复核。样本量小或尚未审完时，请勿外推。</p><div id="auditGroups"></div></article>')
+ $('conflicts').insertAdjacentHTML('beforebegin',blockers())
+ if(state.conflicts.length>20)$('conflicts').textContent='以下列出前 20 条冲突，点击上方“核对终标冲突”查看全部。'
+ for(const [k,t] of Object.entries(langs)){
+  const slice=rows.filter(x=>x.lang===k)
+  if(!slice.length)continue
+  const audit=slice.filter(x=>x.reason==='audit')
+  const checked=audit.filter(human),errors=checked.filter(changed).length
+  const eligible=slice.filter(x=>x.reason==='pass'&&x.final&&!x.revision)
+  const line=document.createElement('div')
+  line.className='info flex'
+  line.innerHTML='<div class="sp"><b>'+t+'</b>　抽检已审 '+checked.length+' / '+audit.length+'　'+
+   (checked.length?tag('改标 '+errors+' 条',errors?'hot':'grey'):tag('暂无结论','grey'))+
+   '<p>可扩检 '+eligible.length+' 条自动通过记录</p></div>'
+  const b=document.createElement('button')
+  b.textContent='扩大复核';b.disabled=!eligible.length
+  b.onclick=()=>expand(k,eligible)
+  line.append(b);$('auditGroups').append(line)
+ }
+ for(const id of state.conflicts.slice(0,20)){
+  const b=document.createElement('button');b.textContent=id+' ↗';b.onclick=()=>goTo(id);$('conflicts').append(b)
+ }
+ $('insight').querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{clear('all');$('reason').value=b.dataset.filter;setPage('work');draw()})
+}
+function expand(lang,rows){
+ const batch=state.batch
+ modal('确认扩大复核','<div class="notice">本批 '+rows.length+' 条'+langs[lang]+'自动通过记录将全部回到待复核队列。每条都需重新裁决才能交付。已人工复核的记录不受影响。</div><label>扩检依据<textarea id="basis" rows="3" maxlength="300" placeholder="说明触发本次扩检的异常或风险"></textarea></label><button class="primary" id="recall">确认退回 '+rows.length+' 条</button>')
+ $('recall').onclick=async e=>{
+  const note=$('basis').value.trim()
+  if(!note)return error(Error('请填写扩检依据'))
+  e.target.disabled=true
+  try{
+   if(offline){
+    for(const r of rows)offlineUpdate(r,{action:'reopen',note,category:'扩大复核'})
+    syncLocal()
+   }else state=await request('expand',{batch,lang,ids:rows.map(x=>x.id),reviewer:user,note})
+   $('modal').close();clear();$('lang').value=lang;$('reason').value='pass';setPage('work');paint()
+   toast('已退回 '+rows.length+' 条。当前显示该语言的重开记录。')
+  }catch(err){error(err)}finally{e.target.disabled=false}
+ }
+}
+function localPlan(minutes){
+ const weights={mismatch:9,conflict:8,negation:7,ambiguous:6,unknown:3,audit:1}
+ const jobs=scoped('pending').map(r=>({id:r.id,score:r.reopened?10:weights[r.reason],minutes:['ambiguous','unknown'].includes(r.reason)?2:1}))
+ const dp=Array.from({length:minutes+1},()=>({score:0,minutes:0,ids:[]}))
+ const fifo={score:0,minutes:0,count:0};let stop=false
+ for(const j of jobs){
+  if(fifo.minutes+j.minutes>minutes)stop=true
+  if(!stop){fifo.minutes+=j.minutes;fifo.score+=j.score;fifo.count++}
+  for(let i=minutes;i>=j.minutes;i--){
+   const prev=dp[i-j.minutes]
+   if(prev.score+j.score>dp[i].score)dp[i]={score:prev.score+j.score,minutes:prev.minutes+j.minutes,ids:prev.ids.concat(j.id)}
+  }
+ }
+ const best=dp[minutes]
+ return {optimized:best.ids,stats:{optimized:{...best,count:best.ids.length},fifo}}
+}
+function planner(){
+ modal('按工时排程','<p>从当前批次的普通待办中选择优先复核组合。争议需单独裁决。风险权重与工时均为假设值，详见 SOP。</p><label>可用时间（0–120 分钟）<input type="number" min="0" max="120" value="10" id="minutes"></label><button id="compute">比较策略</button><div id="comparison"></div>')
+ $('minutes').oninput=()=>{$('comparison').textContent=''}
+ $('compute').onclick=async()=>{
+  const m=$('minutes').valueAsNumber
+  $('error').textContent=''
+  if(!Number.isInteger(m)||m<0||m>120)return error(Error('请填写 0–120 之间的整数'))
+  const target=$('comparison')
+  try{
+   const q=offline?localPlan(m):(await request('plan',{batch:state.batch,minutes:m})).queue
+   if(!target.isConnected||$('minutes').valueAsNumber!==m)return
+   target.innerHTML='<table><thead><tr><th>策略</th><th>条数</th><th>分钟</th><th>风险分之和</th></tr></thead><tbody>'+['fifo','optimized'].map(key=>{
+    const v=q.stats[key]
+    return '<tr><td>'+(key==='fifo'?'顺序复核':'风险加权')+'</td><td>'+v.count+'</td><td>'+v.minutes+'</td><td>'+v.score+'</td></tr>'
+   }).join('')+'</tbody></table><p>加权方案优先覆盖高风险项。风险分不是实际错标数。</p>'+(q.optimized.length?'<button id="apply" class="primary">进入优先队列 · '+q.optimized.length+' 条</button>':'请检查预算或待办数量。')
+   if($('apply'))$('apply').onclick=()=>{clear();planned=new Set(q.optimized);$('modal').close();setPage('work');draw()}
+  }catch(e){error(e)}
+ }
+ $('compute').click()
+}
+function imports(){
+ modal('导入已标注的评论','<p>选择 UTF-8 CSV，或从表格复制四列（含表头）粘贴。每批最多 2,000 行、1.5 MB。仅处理脱敏数据。</p><div class="info">表头　编号、语言、评论、标签<br>英文　id / lang / text / label<br>语言　中文 / 英语 / 西语 · zh / en / es<br>标签　商品属性 / 优惠 / 物流 / 售后 / 其他<br>代码　product / promo / delivery / refund / other</div><label>批次名称<input id="name" maxlength="64" value="评论质检"></label><label>一致样本抽检比例（%）<input id="sample" type="number" min="0" max="100" value="10"></label><input id="file" type="file" accept=".csv,text/csv" aria-label="CSV 文件"><textarea rows="3" id="raw" aria-label="粘贴数据" placeholder="也可以直接粘贴含表头的表格数据"></textarea><button id="check">检查字段并预览</button><div id="preview"></div>')
+ let format='csv',run=0
+ $('body').oninput=()=>{if($('preview')){$('preview').textContent='';$('error').textContent='';run++}}
+ $('file').onchange=async e=>{
+  const f=e.target.files[0],raw=$('raw');if(!f)return
+  raw.value=''
+  if(f.size>1500000)return error(Error('文件过大，请分批导入'))
+  try{
+   const text=new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer())
+   if(!raw.isConnected)return
+   raw.value=text;format='csv';$('name').value=f.name.replace(/\.csv$/i,'').slice(0,64)
+  }catch{error(Error('请另存为 UTF-8 编码再导入'))}
+ }
+ $('raw').oninput=()=>{$('file').value='';format=$('raw').value.split('\n')[0].includes('\t')?'tsv':'csv'}
+ $('check').onclick=async()=>{
+  const p={name:$('name').value.trim(),sample:$('sample').valueAsNumber,raw:$('raw').value,format}
+  if(!p.name||!p.raw)return error(Error('请填写批次名称并提供数据'))
+  if(!Number.isInteger(p.sample)||p.sample<0||p.sample>100)return error(Error('抽检比例需为 0–100 的整数'))
+  const attempt=++run
+  try{
+   $('error').textContent=''
+   const v=await request('preview',p)
+   if(attempt!==run||!$('preview'))return
+   $('preview').innerHTML='<div class="info">共 '+v.count+' 条 · 待复核 '+v.pending+' 条 · 自动通过 '+(v.count-v.pending)+' 条'+v.first.map(r=>'<p>'+esc(r.id)+' · '+labels[r.label]+' · '+esc(r.text.slice(0,55))+'</p>').join('')+'</div><p>同一版本、同一抽检率和相同内容将恢复原批次。</p><button class="primary" id="confirmImport">确认导入</button>'
+   $('confirmImport').onclick=async e=>{
+    e.target.disabled=true
+    try{const data=await request('import',p);$('modal').close();activate(data);toast('批次已载入')}
+    catch(err){error(err)}finally{e.target.disabled=false}
+   }
+   $('confirmImport').scrollIntoView({block:'nearest'})
+  }catch(e){error(e)}
+ }
+}
+function exportsPanel(){
+ const block=state.rows.length-scoped('done').length,ready=!block&&!state.conflicts.length
+ modal('导出与交接','<p>范围为整个当前批次，不受筛选影响。</p><div class="info">可交付 '+(scoped('done').length-state.conflicts.length)+' 条　·　待处理 '+block+' 条　·　终标冲突 '+state.conflicts.length+' 条</div>'+
+ blockers()+'<p>交接包包含待办、已通过记录、审计明细和报告。终版要求全部完成且同文终标一致。文件含明文评论和人员别名，请妥善保管。</p>'+
+ '<div class="flex"><button data-mode="progress">下载交接包</button><button class="primary" data-mode="final" '+(ready?'':'disabled')+'>下载终版包</button></div>'+
+ '<p><button id="json">导出审计 JSON</button></p>'+
+ (offline&&state.batch!==state.demo?'<div class="info">下次继续处理本批，请保存进度文件。在独立版点“恢复进度”即可继续。仅包含已提交决定。<br><button id="checkpoint">保存当前批次进度</button></div>':''))
+ if($('checkpoint'))$('checkpoint').onclick=saveBackup
+ $('json').onclick=()=>download(new Blob([JSON.stringify(state.rows,null,2)],{type:'application/json'}),'LabelLens-'+state.batch+'.json')
+ $('body').querySelectorAll('[data-mode]').forEach(b=>b.onclick=async()=>{
+  b.disabled=true
+  try{
+   const blob=await request('export',{batch:state.batch,mode:b.dataset.mode})
+   download(blob,'LabelLens-'+state.batch+'-'+b.dataset.mode+'.zip')
+   $('modal').close()
+  }catch(e){error(e)}finally{b.disabled=false}
+ })
+}
+function activate(data){
+ state=data
+ if(offline)syncLocal()
+ else storage.write('batch',data.batch)
+ clear(scoped('pending').length?'pending':scoped('escalated').length?'escalated':'done')
+ setPage('work');paint()
+}
+function saveBackup(){
+ try{download(window.portableBackup(state),'LabelLens-'+state.batch+'.llprogress.json')}
+ catch(e){error(e)}
+}
+function restoreBackup(){
+ modal('恢复独立版进度','<p>选择本工具生成的 .llprogress.json 文件。系统会重新校验原始评论和每次复核。请只使用自己保存的文件。</p><input id="progressFile" type="file" accept=".json" aria-label="选择进度文件"><div id="restorePreview"></div>')
+ let seq=0
+ $('progressFile').onchange=async e=>{
+  const file=e.target.files[0],out=$('restorePreview'),attempt=++seq
+  out.textContent='';$('error').textContent=''
+  if(!file)return
+  try{
+   if(file.size>16000000)throw Error('进度文件过大。请使用独立版导出的单批次进度文件。')
+   const data=await window.portableRestore(await file.text())
+   if(seq!==attempt||!out.isConnected)return
+   if(window.portableStore.has(data.batch))throw Error('当前标签页已有这一批。为防止覆盖，请在新标签页单独打开网页，再恢复进度。')
+   const done=data.rows.filter(x=>x.final).length
+   out.innerHTML='<div class="info">'+esc(data.name)+' · '+data.rows.length+' 条，已完成 '+done+' 条</div><button class="primary" id="resume">确认恢复</button>'
+   $('resume').onclick=()=>{
+    activate(window.portableStore.insert(data));$('modal').close();toast('已恢复已提交的决定和处理记录')
+   }
+  }catch(err){if(seq===attempt&&out.isConnected)error(err)}
+ }
+}
+let cached=true
+function syncLocal(){
+ state=window.portableStore.snapshot(state.batch)
+ cached=window.portableStore.save(state.batch)
+ const warning=$('warning')
+ warning.hidden=false
+ warning.className=cached?'cached':''
+ warning.innerHTML=(cached?(state.batch===state.demo?'当前为合成练习批次，可直接操作。导入自己的批次后可保存进度。':'进度暂存在当前标签页。关闭前请保存进度或导出。'):'浏览器存储不可用或已满。刷新或关闭会丢失更改，请先导出。')+
+  (state.batch!==state.demo?'<button id="backup">保存进度</button>':'')+
+  '<button id="restore">恢复进度</button><button id="how">保存说明</button>'
+ if($('backup'))$('backup').onclick=saveBackup
+ $('restore').onclick=restoreBackup
+ $('how').onclick=()=>modal('选择保存方式','<h3>独立版</h3><p>导入自己的批次后，可下载进度文件，之后在独立版恢复。合成练习批次仅供演练。未提交的草稿仅在本页保留。清除浏览数据或关掉标签页可能清空进度。</p><h3>本机服务</h3><p>长期工作请在导入前双击 start.cmd，已提交的决定会写入本机 reviews.sqlite。两种模式的数据分开保存，互不自动同步。</p>')
+}
+async function isLocalService(){
+ if(location.protocol!=='http:'||location.hostname!=='127.0.0.1')return false
+ try{
+  const r=await timedFetch('/health',{method:'GET'},1800)
+  if(!r.ok||!r.headers.get('content-type')?.includes('application/json'))return false
+  const info=await r.json()
+  return info.service==='LabelLens'&&info.version==='2.1'&&!!info.workspace
+ }catch{return false}
+}
+async function boot(){
+ if(!getComputedStyle(document.documentElement).getPropertyValue('--ink').trim())throw Error('样式被当前预览拦截。请用 Edge 或 Chrome 直接打开完整网页。')
+ if(typeof $('modal').showModal!=='function')throw Error('此浏览器不支持工作台弹窗。请使用新版 Edge 或 Chrome。')
+ offline=!(await isLocalService())
+ if(offline){
+  for(const fn of ['portableImport','portableExport','portableUpdate','portableRestore','portableBackup']){
+   if(typeof window[fn]!=='function')throw Error('页面资源不完整。请重新打开完整的独立版网页。')
+  }
+  activate(window.portableStore.init(seed()))
+ }else{
+  const last=storage.read('batch')
+  let data=await request('state')
+  if(last&&last!==data.batch&&data.batches.some(b=>b.id===last))data=await request('state',{batch:last})
+  activate(data)
+ }
+ $('boot-help').hidden=true
+ $('app-root').hidden=false
+}
+function bootFailure(err){
+ $('boot-title').textContent='工作台未能启动'
+ $('boot-message').textContent=err.message
+ const retry=document.createElement('button')
+ retry.className='primary';retry.textContent='重新加载';retry.onclick=()=>location.reload()
+ $('boot-help').append(retry)
+}
+$('guideLabels').innerHTML=Object.entries(labels).map(([k,t])=>'<div><b>'+t+' · '+k+'</b>'+guide[k]+'</div>').join('')
+$('reason').insertAdjacentHTML('beforeend',options(reasons))
+$('close').onclick=()=>$('modal').close()
+$('modal').onclose=()=>{$('body').oninput=null}
+$('reload').onclick=async()=>{
+ try{
+  const data=await request('state',{batch:state.batch})
+  state=data;paint();toast('已刷新当前批次')
+ }catch(e){error(e)}
+}
+$('identity').onclick=()=>{
+ modal('复核人别名','<p>别名用于审计记录，无法验证真实身份。请勿填写手机号等个人信息。</p><input maxlength="40" id="alias" aria-label="复核人别名"><button class="primary" id="applyUser">使用该别名</button>')
+ $('alias').value=user
+ $('applyUser').onclick=()=>{
+  if(!$('alias').value.trim())return error(Error('请填写复核人别名'))
+  user=$('alias').value.trim();storage.write('reviewer',user);$('identity').textContent=user;$('modal').close()
+  if($('detail').querySelector('small.sp'))$('detail').querySelector('small.sp').textContent='复核人 · '+user
+ }
+}
+$('importBtn').onclick=imports
+$('exportBtn').onclick=exportsPanel
+$('stepImport').onclick=imports
+$('stepExport').onclick=exportsPanel
+$('stepReview').onclick=()=>openQueue(scoped('pending').length?'pending':scoped('escalated').length?'escalated':'done')
+$('planBtn').onclick=planner
+$('batches').onchange=async e=>{
+ try{activate(await request('state',{batch:e.target.value}))}
+ catch(err){e.target.value=state.batch;error(err)}
+}
+document.addEventListener('click',e=>{
+ const btn=e.target.closest('button');if(!btn)return
+ if(btn.dataset.queue){
+  if($('modal').open)$('modal').close()
+  openQueue(btn.dataset.queue)
+  return
+ }
+ if(btn.dataset.page){setPage(btn.dataset.page);$(view).scrollIntoView({block:'start'})}
+ if(btn.dataset.tab||btn.id==='clearPlan'){clear(btn.dataset.tab);draw();$('list').scrollTop=0}
+})
+$('search').oninput=$('lang').onchange=$('reason').onchange=()=>{page=0;selected=null;draw();$('list').scrollTop=0}
+$('next').onclick=()=>{page++;draw();$('list').scrollTop=0}
+$('prev').onclick=()=>{page--;draw();$('list').scrollTop=0}
+window.addEventListener('beforeunload',e=>{
+ if(offline&&!cached&&state?.batches.length>1){
+  e.preventDefault();e.returnValue=''
+ }
+})
+boot().catch(bootFailure)
+</script>
+</body></html>

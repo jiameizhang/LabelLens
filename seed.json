@@ -1,0 +1,110 @@
+[
+  {
+    "id": "C01",
+    "lang": "zh",
+    "text": "下单三天还没发货怎么办？",
+    "label": "product"
+  },
+  {
+    "id": "C02",
+    "lang": "en",
+    "text": "Where is my refund?",
+    "label": "delivery"
+  },
+  {
+    "id": "C03",
+    "lang": "es",
+    "text": "¿Qué talla lleva la modelo?",
+    "label": "product"
+  },
+  {
+    "id": "C04",
+    "lang": "zh",
+    "text": "有优惠券吗",
+    "label": "product"
+  },
+  {
+    "id": "C05",
+    "lang": "zh",
+    "text": "有优惠券吗",
+    "label": "promo"
+  },
+  {
+    "id": "C06",
+    "lang": "en",
+    "text": "Can I return this size?",
+    "label": "product"
+  },
+  {
+    "id": "C07",
+    "lang": "zh",
+    "text": "这个颜色还有吗",
+    "label": "product"
+  },
+  {
+    "id": "C08",
+    "lang": "es",
+    "text": "¿Cuándo llega mi envío?",
+    "label": "delivery"
+  },
+  {
+    "id": "C09",
+    "lang": "zh",
+    "text": "为啥一直卡在这里",
+    "label": "other"
+  },
+  {
+    "id": "C10",
+    "lang": "en",
+    "text": "Does this coupon work today?",
+    "label": "promo"
+  },
+  {
+    "id": "C11",
+    "lang": "zh",
+    "text": "申请退款以后运费谁出",
+    "label": "refund"
+  },
+  {
+    "id": "C12",
+    "lang": "es",
+    "text": "Quiero un reembolso",
+    "label": "refund"
+  },
+  {
+    "id": "C13",
+    "lang": "en",
+    "text": "My tracking link is broken",
+    "label": "delivery"
+  },
+  {
+    "id": "C14",
+    "lang": "zh",
+    "text": "这款材质是什么",
+    "label": "product"
+  },
+  {
+    "id": "C15",
+    "lang": "en",
+    "text": "Any discount for two?",
+    "label": "promo"
+  },
+  {
+    "id": "C16",
+    "lang": "zh",
+    "text": "怎么换货",
+    "label": "refund"
+  },
+  {
+    "id": "C17",
+    "lang": "es",
+    "text": "¿Me dan un descuento?",
+    "label": "promo"
+  },
+  {
+    "id": "C18",
+    "lang": "en",
+    "text": "Is this available in blue?",
+    "label": "other"
+  }
+]

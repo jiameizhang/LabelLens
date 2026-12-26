@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,"><title>LabelLens · 直播电商标注质检</title>
+<style>/*STYLE*/</style></head>
+<body>
+<section id="boot-help" aria-live="polite">
+<strong>LabelLens　/　直播电商评论质检</strong>
+<h1 id="boot-title">正在打开单机工作台</h1>
+<p id="boot-message">如果页面一直停在这里，当前预览可能限制了脚本或样式。请在文件资源管理器中找到网页，用 Edge 或 Chrome 打开。</p>
+<ol>
+<li>直接使用　双击 <b>index.html</b> 或 <b>LabelLens-2.1.html</b>，可导入、复核并下载交付包。</li>
+<li>长期保存　完整解压项目，双击 <b>start.cmd</b>，保留启动窗口。</li>
+</ol>
+<p>操作 SOP　导入已脱敏评论 → 筛查错标和分歧 → 人工复核 → 确认没有未决项后交付</p>
+</section>
+<div id="app-root" hidden></div>
+<template id="app-template">
+<header><div class="wrap flex">
+<div class="logo"><svg viewBox="0 0 40 40" width="36" height="36" fill="none"><rect width="40" height="40" rx="12" fill="#a6f3d5"/><circle cx="18" cy="18" r="10" stroke="#14394b" stroke-width="3"/><path d="m25 25 7 7M13 18l4 4 7-8" stroke="#14394b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>LabelLens</div>
+<nav><button data-page="work" class="current">质检工作台</button><button data-page="insight">质量分析</button><button data-page="sop">操作 SOP</button></nav>
+<span class="sp"></span><span id="status">正在加载</span><button id="identity">复核员</button>
+</div></header>
+<main class="wrap">
+<div id="warning" role="status" hidden></div>
+<div class="flex heading"><div class="sp"><h1>直播电商评论质检</h1><p>在评论进入意图模型训练集前，核查错标和分歧，记录修正依据，交付可追溯的数据。</p></div>
+<button id="importBtn">＋ 导入批次</button><button id="exportBtn" class="primary">导出与交接 ↗</button></div>
+<div id="sopbar"><button data-page="sop" class="stepTitle">质检 SOP ↗</button>
+<button class="step" id="stepImport"><i>1</i>导入已标评论</button><b>›</b>
+<button class="step" data-page="insight"><i>2</i>规则筛查与抽检</button><b>›</b>
+<button class="step" id="stepReview"><i>3</i>复核或升级争议</button><b>›</b>
+<button class="step" id="stepExport"><i>4</i>核对后交付</button></div>
+<div class="flex batch"><label for="batches">当前批次</label><select id="batches"></select><span id="meta"></span><span class="sp"></span><button id="reload" class="plain">刷新状态</button></div>
+<div id="metrics" class="metrics"></div>
+<section id="work" class="view">
+<div class="desk">
+<article class="panel queue"><div class="flex"><h2 class="sp">任务队列 <small id="count"></small></h2><button id="planBtn" class="accent">按工时排程</button></div>
+<div class="tabs" id="tabs"></div>
+<div class="filters"><input type="search" id="search" placeholder="搜索编号或评论" aria-label="搜索编号或评论"><select id="lang" aria-label="语言"><option value="">所有语言</option><option value="zh">中文</option><option value="en">英语</option><option value="es">西语</option></select><select id="reason" aria-label="筛查原因"><option value="">全部原因</option></select></div>
+<div id="chosen" hidden></div><div id="list"></div><div class="flex paging"><button id="prev">上一页</button><small class="sp" id="pages"></small><button id="next">下一页</button></div></article>
+<article class="panel detail" id="detail"></article>
+</div></section>
+<section id="insight" class="view" hidden></section>
+<section id="sop" class="view" hidden>
+<article class="panel guide"><h2>质检作业指南　<small>LL-QA 2.1 · 单标签任务</small></h2>
+<p>适用于已完成首轮标注的中、英、西语直播购物评论。复核人负责识别购买者此刻希望解决的问题。出现混合诉求且无法判断主次时，把样本交给业务负责人裁决。</p>
+<div class="guideGrid">
+<div><h3>01　准备与导入</h3><p>先移除姓名、电话、真实订单号等信息。导入 UTF-8 CSV 或从表格粘贴，检查编号、语言、评论、标签映射。新业务或规则变更时，建议将一致样本抽检比例设为 100%。</p></div>
+<div><h3>02　检查风险</h3><p>同文异标先对照关联记录。多意图要区分背景和请求，否定句要排除被否定的动作。未命中不能直接判“其他”。抽检按编号稳定分桶，实际数量会浮动。</p></div>
+<div><h3>03　记录复核结论</h3><p>先看原文，再核对原标、命中词和标签边界。选择终标和原因，写下依据，在输入框内按 Ctrl + Enter 提交。证据不足就升级争议，在“争议”中依据补充信息裁决。此操作只登记，不会通知外部人员。</p></div>
+<div><h3>04　验收与交接</h3><p>在质量分析中检查一致抽检。若发现系统性错标，可将对应语言的自动通过记录整组退回人工复核。核查同文终标冲突和争议。未完成时导出交接包，全部通过后导出终版。审计记录单独保管。</p></div>
+</div><h3>五类标签的判定边界</h3><div id="guideLabels"></div>
+<h3>如何判断容易混淆的评论</h3>
+<p><strong>“这件尺码太小，能换货吗？”</strong>　终标选售后。尺码是原因，换货才是当前请求。</p>
+<p><strong>“我不要退款，能帮我查包裹吗？”</strong>　终标选物流。退款被明确否定，实际请求是查件。</p>
+<p><strong>“这个不对，帮我处理一下。”</strong>　缺少上下文，先升级争议。不能推断为退货或其他。</p>
+<h3>工时排程与指标口径</h3>
+<p>排程只在普通待办中选择组合，争议单独处理。相对权重为重开 10、标签冲突 9、同文异标 8、否定 7、多意图 6、无命中 3、抽检 1。多意图和无命中按 2 分钟，其余 1 分钟。0-1 背包在预算内最大化总权重，假设值不代表真实概率或工时。顺序策略遇到首个超预算任务就停止。</p>
+<p>完成数含自动通过和人工终审。人工改标率仅统计已人工复核的记录。风险队列有选择偏差，不能推算整批准确率。重新核查或升级后，旧决定留在历史中，当前记录退出完成集。时间戳以 UTC 保存。</p>
+<button class="primary" data-page="work">返回工作台</button></article></section>
+<footer>LabelLens 2.1　 /　单机质检工具　·　仅处理获准使用的脱敏数据　·　自动建议需人工核查</footer>
+</main>
+<dialog id="modal"><div class="flex"><h2 id="title" class="sp"></h2><button id="close" aria-label="关闭">✕</button></div><div id="body"></div><div id="error" role="alert"></div></dialog>
+<div id="toast" role="status" hidden></div>
+</template>
+<script type="application/json" id="seed">/*SEED*/</script>
+<script type="application/json" id="portable-rules">/*RULES*/</script>
+<script>/*IMPORT*/</script>
+<script>/*EXPORT*/</script>
+<script>/*STORE*/</script>
+<script>/*CHECKPOINT*/</script>
+<script>/*CLIENT*/</script>
+</body></html>

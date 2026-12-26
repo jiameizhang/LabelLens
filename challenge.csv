@@ -1,0 +1,31 @@
+id,lang,text,label,gold
+Z01,zh,这件尺码偏大吗,product,product
+Z02,zh,退款还没到账,delivery,refund
+Z03,zh,什么时候发货呢,promo,delivery
+Z04,zh,不想退款，能帮我查包裹吗,refund,delivery
+Z05,zh,怎么退货换颜色,product,refund
+Z06,zh,声音断断续续,other,other
+Z07,zh,还有满减吗,promo,promo
+Z08,zh,还有满减吗,delivery,promo
+Z09,zh,包邮么,other,delivery
+Z10,zh,这是棉的吗,product,product
+E01,en,What material is the strap?,product,product
+E02,en,Please check my tracking link,refund,delivery
+E03,en,Can I return the red one?,refund,refund
+E04,en,No refund needed just send my parcel,refund,delivery
+E05,en,How long is delivery after a size change?,product,delivery
+E06,en,Stream keeps freezing,other,other
+E07,en,Any promo tonight?,delivery,promo
+E08,en,When do you go live again?,other,other
+E09,en,Did you ship it?,other,delivery
+E10,en,Please process my refnud,delivery,refund
+S01,es,¿Cuál es la talla de la modelo?,product,product
+S02,es,¿Cómo solicito el reembolso?,delivery,refund
+S03,es,¿Cuánto tarda el envío?,delivery,delivery
+S04,es,No quiero devolución solo rastrear el paquete,refund,delivery
+S05,es,¿Puedo usar mi cupón para otra talla?,product,promo
+S06,es,No se escucha nada,other,other
+S07,es,¿Hay descuento para socios?,promo,promo
+S08,es,¿Puedo cambiar este artículo?,product,refund
+S09,es,¿Tienen size XL?,other,product
+S10,es,¿Por qué no funciona el cupón?,promo,promo
